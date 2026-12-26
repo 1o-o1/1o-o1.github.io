@@ -7,7 +7,7 @@
   <title>Sabbir Ahmed · PhD student, UT Dallas</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="screen.css?v=85ccb31d">
-  <script defer src="main.js?v=25a2cf92"></script>
+  <script defer src="main.js?v=2ac04213"></script>
 <style>/* The top line doubles as a route. Destinations stay plain anchor links. */
 body #masthead{--night:#172b34;--cyan:#286480;--spark:#ae5014;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:0;margin:0 auto;width:min(91.6%,1530px);min-height:82px;height:82px;position:relative;z-index:4;background:none;border:0}
 body.studio #masthead{width:var(--width)}
@@ -83,14 +83,14 @@ body.flight{--header:82px;--controls:89px}
 @media(max-width:620px){#story.arrived #sentence.complete{font-size:clamp(21px,6.25vw,36px);width:93%}#story.arrived #ending{font-size:12.6vw}#scoreline{font-size:12px}}
 @media(max-height:500px){#story.arrived #sentence.complete{font-size:min(3.6vw,7vh)}#story.arrived #ending{font-size:min(11.5vw,19vh);margin-top:6px}#scoreline{margin-top:6px}}
 </style>
-<link rel="stylesheet" href="pulse.css?v=ce98e05d"></head>
+<link rel="stylesheet" href="pulse.css?v=6d75f1fb"></head>
 <body class="flight prologue">
   <header class="studio-head" id="masthead"><h1><a href="index.html" class="studio-name"><span>Sabbir Ahmed<small>PhD student · UT Dallas</small></span></a></h1><nav aria-label="Main"><a href="index.html" aria-current="page">Home</a>
       <a href="profile.html">About</a>
       <a href="lab.html">Research</a>
       <a href="papers.html">Publications</a>
       <a href="experience.html">Experience</a>
-    </nav></header>
+    </nav><button id="menuOpen" type="button" aria-controls="menu" aria-expanded="false" aria-keyshortcuts="Space Escape" hidden><svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2"><path class="lines" d="M4 6h14M4 11h14M4 16h14"/><path class="cross" d="M5 5l12 12M17 5 5 17"/></svg><span><span id="menuSaid">Menu</span><small>Ship · Model · Sound</small></span></button></header>
   <main>
     <section id="world" aria-label="Follow an activation through OLMo 2 1B">
       <button type="button" id="launch" aria-label="Enter the flight">
@@ -122,7 +122,7 @@ body.flight{--header:82px;--controls:89px}
 
       <section id="menu" aria-label="Paused" hidden>
         <div class="menuPlay"><button id="resume" type="button" aria-label="Play" title="Play (Space)"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M17 11v26l21-13z"/></svg></button>
-         <p><strong>Paused</strong><span id="menuSay"></span></p></div>
+         <p><strong id="menuTitle">Paused</strong><span id="menuSay"></span></p></div>
         <div class="tiles">
           <button id="menuShip" type="button"><span id="shipIcon"></span><b>Ship</b><small id="shipSay"></small></button>
           <button id="menuModel" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg><b>Model</b><small id="modelSay"></small></button>
@@ -132,14 +132,19 @@ body.flight{--header:82px;--controls:89px}
         <div id="speeds" role="group" aria-label="Speed">
           <button type="button" data-mode="calm">Calm<small>Slow, no blocks</small></button><button type="button" data-mode="race">Race<small>Normal</small></button><button type="button" data-mode="storm">Overload<small>Fast, more blocks</small></button>
         </div>
-        <div class="switches"><button id="menuAuto" type="button" role="switch" aria-checked="false"><span>Autopilot</span><i aria-hidden="true"></i></button><button id="menuSound" type="button" role="switch" aria-checked="false"><span>Sound</span><i aria-hidden="true"></i></button><button id="menuTilt" type="button" role="switch" aria-checked="false" hidden><span>Tilt to steer</span><i aria-hidden="true"></i></button><button id="menuWhole" type="button" role="switch" aria-checked="false" hidden><span>Full screen</span><i aria-hidden="true"></i></button></div>
+        <div id="mix" role="group" aria-label="Sound">
+          <div><button id="menuMusic" type="button" role="switch" aria-checked="true"><span>Music</span><i aria-hidden="true"></i></button><input id="menuMusicLevel" type="range" min="0" max="100" step="5" aria-label="Music volume"></div>
+          <div><button id="menuEffects" type="button" role="switch" aria-checked="true"><span>Effects</span><i aria-hidden="true"></i></button><input id="menuEffectsLevel" type="range" min="0" max="100" step="5" aria-label="Effects volume"></div>
+        </div>
+        <div class="switches"><button id="menuAuto" type="button" role="switch" aria-checked="false"><span>Autopilot</span><i aria-hidden="true"></i></button><button id="menuTilt" type="button" role="switch" aria-checked="false" hidden><span>Motion control</span><i aria-hidden="true"></i></button><button id="menuWhole" type="button" role="switch" aria-checked="false" hidden><span>Full screen</span><i aria-hidden="true"></i></button></div>
       </section>
       <section id="chart" aria-label="Position in the model">
         <div class="chartTop"><span><span id="layerName">Layer 1 / 16</span><span id="pass"></span></span><button type="button" id="fullRoute" aria-expanded="false" aria-controls="courseView" aria-keyshortcuts="R">Model <kbd>R</kbd></button></div>
         <div class="chartField"><canvas id="fieldMap" role="img" aria-label="Map from above"></canvas><button type="button" id="mapSize" aria-label="Expand map" aria-expanded="false" aria-controls="fieldMap"></button></div>
       </section>
       <div id="tally" aria-label="Score"><strong id="score">0</strong></div>
-      <div id="streak" role="status"></div>
+      <div id="streak"></div>
+      <p id="passage" aria-hidden="true"><strong>Residual stream</strong><span>The skip connection around the blocks. Their updates join at the plus.</span></p>
       <section id="courseView" hidden aria-label="Model map">
         <div class="transit">
           <div class="transitTop"><span id="flightModel"></span><button id="returnFlight" type="button">Back to flight <kbd>R</kbd></button></div>
@@ -162,9 +167,10 @@ body.flight{--header:82px;--controls:89px}
         <span id="why"></span>
         <strong>You <em>dropped out</em></strong>
         <div id="neurons"><div id="cells" aria-hidden="true"></div><span id="fired"></span></div>
+        <div id="far"></div>
         <div id="returnPoint"></div>
       </div>
-        <div id="recovery"><button id="resumeHere"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2"><path d="M3 4v6h6M4 10a7.5 7.5 0 1 1 1.4 6"/></svg>Retry <kbd>↵</kbd></button><button id="resumeAuto">Fly on Auto <b aria-hidden="true">→</b></button><button id="switchModel" aria-haspopup="dialog">Change model</button></div><button id="wholeAfter" type="button" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path class="grow" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="shrink" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg><span>Full screen</span></button></div>
+        <div id="recovery"><button id="resumeHere"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2"><path d="M3 4v6h6M4 10a7.5 7.5 0 1 1 1.4 6"/></svg>Retry <kbd>↵</kbd></button><button id="resumeAuto">Fly on Auto <b aria-hidden="true">→</b></button><button id="wreckMenu" aria-keyshortcuts="Escape"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2"><path d="M4 6h14M4 11h14M4 16h14"/></svg>Menu</button></div><button id="wholeAfter" type="button" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path class="grow" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="shrink" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg><span>Full screen</span></button></div>
       <p id="loading" role="status">Preparing the scene…</p>
       <noscript><style>.prologue #notes,.prologue .models{visibility:visible}#launch,#loading,#controls,#world aside{display:none}</style><p>Enable JavaScript to play the trace. Research and publications are available from the navigation above.</p></noscript>
       <div id="meter"><div></div></div>
@@ -183,10 +189,10 @@ body.flight{--header:82px;--controls:89px}
         <div id="steering"><button id="left" aria-label="Steer left" aria-keyshortcuts="ArrowLeft A">←</button><span>Steer</span><button id="right" aria-label="Steer right" aria-keyshortcuts="ArrowRight D">→</button></div>
       </div>
       <div id="transport">
-        <button id="run" aria-keyshortcuts="Space P"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="bars" d="M5 3.5h3.4v13H5zM11.6 3.5H15v13h-3.4z"/><path class="go" d="M6 3.2v13.6L16.5 10z"/></svg><span id="runSay">Pause</span></button>
+        <button id="run" aria-keyshortcuts="Space P"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="bars" d="M5 3.5h3.4v13H5zM11.6 3.5H15v13h-3.4z"/><path class="go" d="M6 3.2v13.6L16.5 10z"/></svg><span id="runSay">Play</span></button>
         <button id="retry" hidden>Retry</button>
         <button id="auto" aria-pressed="true">Auto</button>
-        <button id="tilt" aria-pressed="false" title="Steer by turning the phone like a wheel" hidden>Tilt off</button>
+        <button id="tilt" aria-pressed="false" title="Steer by turning the phone like a wheel" hidden>Motion off</button>
         <select id="mode" aria-label="Flight mode">
           <option value="calm">Calm</option><option value="race" selected>Race</option><option value="storm">Overload</option>
         </select>
@@ -235,7 +241,7 @@ body.flight{--header:82px;--controls:89px}
       <p>With Auto off, fly straight until you steer. A path button guides one fork. Steer to cancel it. Tap ← or → to nudge the ship, hold to turn, or drag. On a phone, hold the left or right half of the screen. Both signs refill energy. Amber + adds speed. Blue − brakes and refills more, which helps before a dense stretch. The sun is your energy. It sinks as you run low, and each contact lifts it. Below 28 percent the gauge and the lights on your ship flash. At zero the lights go out and you glide for a few seconds. Hit any sign to restart. Energy and speed are game rules. The signs come from the example calculation.</p>
       <p id="explain"></p>
       <p id="scores" hidden></p>
-      <p>The blocks come from the same numbers as the signals. Peaks mark the largest weight × input terms of a projection. The stepped ridges are the causal mask, where a query cannot read later positions. The ridges in the feed-forward stretch are the channel groups whose SiLU gate is closest to zero, so their product nearly vanishes. Every hairline in the floor is a channel, brighter where its number is larger. A column of signals is one output channel. Its marks are the largest weight × input terms, so flying the whole line reads one dot product. After the gate projection the ramp is SiLU itself, a small dip and then the climb. Up has no activation, so it stays flat. At every fork the same state goes down all branches at once. The glass copies of your ship fly the branches you did not take, and rejoin you where the branches rejoin. A head-on hit or running out of energy stops your flight. A wing contact costs energy and speed. Passing close scores. Retry at the last residual join, or let Auto fly. Hitting a block represents losing the tracked signal in this game. Training dropout masks activations at random, and the model does not crash into walls. The other paths keep running.</p>
+      <p>The blocks come from the same numbers as the signals. Peaks mark the largest weight × input terms of a projection. The stepped ridges are the causal mask, where a query cannot read later positions. The ridges in the feed-forward stretch are the channel groups whose SiLU gate is closest to zero, so their product nearly vanishes. Every hairline in the floor is a channel, brighter where its number is larger. A column of signals is one output channel. Its marks are the largest weight × input terms, so flying the whole line reads one dot product. After the gate projection the ramp is SiLU itself, a small dip and then the climb. Up has no activation, so it stays flat. At every fork the same state goes down all branches at once. The glass copies of your ship fly the branches you did not take, and rejoin you where the branches rejoin. A head-on hit or running out of energy stops your flight. A wing contact costs energy and speed. Passing close scores. Retry at the last residual join, or let Auto fly. Hitting a block represents losing the tracked signal in this game. The ship breaks into channels, amber above zero and blue below, and each block removes them the way its operation would: a masked position gets softmax weight zero, a closed gate multiplies by almost zero, and a closed expert never runs. Training dropout masks activations at random, and the model does not crash into walls. The other paths keep running.</p>
       <p>The small neutral dots show the slots in each head. We calculate a pair of example values per head and show one as a signed target. Each region spans two layers. Consecutive contacts earn extra points, and later regions pay more. Reach its contact target for a speed bonus. Choose Residual (S) to follow the unchanged input on the left until the addition. Or choose Query, Key or Value. After attention, the result is added back to the residual stream. Then choose Gate or Up. Both feed the same product. These choices move the camera while all parallel operations run. Dim signs lie off your current path.</p>
       <p id="scope"></p>
       <p>In the newer models the field changes with the architecture. A delta memory shows one row of hills per token, highest where the memory holds the most. A sliding window closes keys that are too old. After ReLU² the low groups are exactly zero. In a mixture of experts the router opens eight lanes and shuts the rest. Lines on the floor are as bright as the router weight, one glass copy of your ship flies each open expert, and they come together in the weighted sum. A looped model sends you through the same weights again with the updated state, so the pattern of the terrain comes back while the numbers change.</p>
