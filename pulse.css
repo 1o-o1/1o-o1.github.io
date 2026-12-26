@@ -53,7 +53,7 @@ body.flight #controls #transport{grid-column:3;color:#143c49}
 #cellbar #sound{width:44px;min-width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:#143c49}
 #cellbar #sound:hover{background:#fff9}
 #cellbar #whole{width:44px;min-width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:#143c49}#cellbar #whole[hidden]{display:none}
-:root:not(:fullscreen) #whole .shrink,:fullscreen #whole .grow{display:none}
+:root:not(:fullscreen) :is(#whole,#wholeAfter) .shrink,:fullscreen :is(#whole,#wholeAfter) .grow{display:none}
 #sound[aria-pressed=true] .silent,#sound[aria-pressed=false] .waves{display:none}
 #hint{position:absolute;left:50%;bottom:calc(var(--controls) + 104px);transform:translateX(-50%);max-width:92%;width:max-content;padding:8px 15px;border-radius:19px;background:#ffffffeb;color:#143c49;font:600 14px/1.35 'Segoe UI',system-ui,sans-serif;text-align:center;pointer-events:none;z-index:2}
 body.flight #world #warning{bottom:calc(var(--controls) + 104px);background:#a6330a;color:#fff;border-radius:19px;font-weight:600;padding:8px 15px;z-index:3}
@@ -69,6 +69,8 @@ body.flight #controls #pick #prompt{display:none}
 @media(max-width:1050px){#chart{width:196px;top:46px}}
 @media(max-width:760px){
  body.flight{--controls:112px;--pad:14px}
+ #world #zone-layer{white-space:nowrap}
+ #world #returnFlight{padding:0 13px}
  #chart{width:136px;top:30px}
  #chart #fullRoute{font-size:10.5px;min-height:26px}#fullRoute kbd{display:none}
  #chart #layerName{font-size:10px;letter-spacing:.02em}
@@ -113,6 +115,8 @@ body.flight #controls #steering{display:none}
  body.flight:not(.fly):not(.prologue):not(.launching) #world>:is(#story:not(.arrived),#zone,#chart,#tally,#streak){translate:0 var(--drop)}
  html:has(body.fly),body.fly{overflow:hidden;overscroll-behavior:none}
  body.fly #masthead{opacity:0;pointer-events:none;transition:opacity .3s}
+ body.flight.tripOpen #masthead{opacity:0;pointer-events:none}
+ body.flight #world #courseView{inset:0}
  body.fly #world,body.fly #controls{touch-action:none;user-select:none;-webkit-user-select:none}
  #mapSize{display:none}
  #world :is(#chart,#cellbar,#zone,#tally,#hint),#controls #transport{pointer-events:none}
@@ -146,5 +150,21 @@ body.flight.misted:not(.docked) #world::before{display:none}
 /* Crash screen. Three ways on. */
 #world #outage #switchModel{color:#143843}
 #resumeHere svg{flex:none}
+/* Bottom left, level with Replay on the right. Phones and tablets only. */
+#world #outage #wholeAfter{position:absolute;left:calc(var(--pad) - 6px);bottom:4px;min-height:44px;padding:0 6px;display:inline-flex;align-items:center;gap:7px;color:#143843;font-size:14px;font-weight:600;pointer-events:auto}
+#world #outage #wholeAfter[hidden]{display:none}
+#world #outage #wholeAfter,#world #outage #wholeAfter span{text-decoration:none;border:0;margin:0;background:none;line-height:1}
+#world #outage #wholeAfter svg{flex:none}
+@media(pointer:coarse){
+ #world #outage #resumeHere kbd{display:none}
+}
+/* Upright, the message starts below the map. */
+@media(pointer:coarse) and (orientation:portrait) and (max-width:760px){
+ #world #outage #crash{top:47%}
+ .lost .chartField{height:calc(47vh - 226px)}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-height:700px){.lost #world #chart{display:none}}
+/* On its side the map ends above the Replay button. */
+@media(max-height:550px) and (orientation:landscape){.lost .chartField{height:min(40vh,150px)}}
 @media(max-width:360px){#world #outage #recovery button{padding:0 10px}#resumeAuto b{display:none}}
 @media(max-height:550px) and (orientation:landscape) and (pointer:fine){#world:has(~#controls #pick[hidden]) #hint,body.flight #world:has(~#controls #pick[hidden]) #warning{bottom:calc(var(--controls) + 8px)}}
