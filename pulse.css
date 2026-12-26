@@ -18,6 +18,7 @@ body.prologue #world :is(#chart,#cellbar,#hint,#tally,#streak,#zone,#model,#open
 #chart.wide #fieldMap{opacity:1}
 #mapSize{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;background:none}
 #mapSize:hover{background:none}
+.hills #mapSize{display:none}.hills #chart{pointer-events:none}.hills #chart #fullRoute{pointer-events:auto}
 #mapSize:focus-visible{outline-offset:-3px}
 #chart.wide{width:min(360px,88vw)}
 #chart.wide .chartField{height:min(64vh,580px);background:#fbfdfcf2;border-radius:16px;margin-top:8px}
