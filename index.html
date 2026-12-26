@@ -7,20 +7,20 @@
   <title>Sabbir Ahmed · PhD student, UT Dallas</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="screen.css?v=85ccb31d">
-  <script defer src="main.js?v=712e9243"></script>
+  <script defer src="main.js?v=fdf613cf"></script>
 <style>/* The top line doubles as a route. Destinations stay plain anchor links. */
 body #masthead{--night:#172b34;--cyan:#286480;--spark:#ae5014;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:0;margin:0 auto;width:min(91.6%,1530px);min-height:82px;height:82px;position:relative;z-index:4;background:none;border:0}
 body.studio #masthead{width:var(--width)}
 #masthead h1{font-size:inherit;line-height:1;margin:0}
 body #masthead a.studio-name{display:inline-flex;align-items:center;gap:12px;color:var(--night);font:650 21px/1.13 'Segoe UI',Arial,sans-serif;letter-spacing:-.045em;text-decoration:none;white-space:nowrap;min-height:44px;flex-shrink:0}
-#masthead .studio-name small{font:450 12px/1.3 'Segoe UI',Arial,sans-serif;letter-spacing:.012em;display:block;color:#455866;margin-top:2px}
+#masthead .studio-name small{font:450 12px/1.3 'Segoe UI',Arial,sans-serif;letter-spacing:.012em;display:block;color:var(--soft);margin-top:2px}
 #masthead .triform{height:35px;width:37px;flex:none;transform-origin:center;transition:transform .45s cubic-bezier(.25,.75,.3,1)}
 #masthead .studio-name:is(:hover,:focus-visible) .triform{transform:translateY(-3px) rotate(12deg)}
 body #masthead nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:clamp(22px,3vw,52px);margin:0;padding:0;min-height:46px;border:0;width:auto}
 #masthead nav:before{content:"";position:absolute;bottom:3px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#b7cbd6 6%,#e6c8a2 92%,transparent);pointer-events:none}
 body #masthead nav a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;position:relative;padding:0 0 7px;white-space:nowrap;text-decoration:none;border:0;color:var(--night);font:500 15px/1.25 'Segoe UI',Arial,sans-serif;letter-spacing:-.012em}
 body #masthead nav a:after{content:"";pointer-events:none;position:absolute;left:50%;bottom:1px;transform:translateX(-50%);height:5px;width:5px;border-radius:50%;background:#82969f;transition:transform .25s ease,box-shadow .3s ease}
-body #masthead nav a[aria-current]{color:#145571;font-weight:650}
+body #masthead nav a[aria-current]{color:var(--accent);font-weight:650}
 body #masthead nav a[aria-current]:after,body #masthead nav a:is(:hover,:focus-visible):after{background:var(--spark);box-shadow:0 0 0 2px #fff,0 0 0 3px #f7be78,0 0 8px 4px #ffbd6e42;transform:translateX(-50%) scale(1.15)}
 body #masthead nav a:is(:hover,:focus-visible){color:#8f340b}
 body.studio{background:linear-gradient(180deg,#fff 20px,#fafbfe 92px,#fff 235px) no-repeat,#fff}
@@ -66,8 +66,8 @@ body.flight{--header:82px;--controls:89px}
 .flight #world #story.arrived{position:absolute;inset:0;z-index:3;display:grid;align-content:center;justify-items:center;width:100%;padding:0 2vw 48px;isolation:isolate;background:#fff;border-radius:0;color:#182528;box-shadow:none;text-align:center}
 #world #story.arrived::before,#story.arrived #model{display:none}
 #story.arrived #sentence.complete{background:none;box-shadow:none;width:100%;max-width:100%;font:400 clamp(21px,3.65vw,63px)/1.11 FirstLight,Georgia,serif;letter-spacing:-.043em;text-wrap:balance}
-#story.arrived #ending{display:block;color:#193c50;margin:16px auto 0;font:400 min(13.1vw,25vh,215px)/1 FirstLight,Georgia,serif;letter-spacing:-.062em}
-#scoreline{margin:20px 0 0;color:#566269;font:500 clamp(13px,1.15vw,17px)/1.4 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#story.arrived #ending{display:block;color:var(--ink);margin:16px auto 0;font:400 min(13.1vw,25vh,215px)/1 FirstLight,Georgia,serif;letter-spacing:-.062em}
+#scoreline{margin:20px 0 0;color:var(--soft);font:500 clamp(13px,1.15vw,17px)/1.4 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 #closing{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #closing i{position:absolute;top:51%;left:50%;display:block;border-radius:100%;width:var(--s);height:var(--s);background:currentColor;opacity:0;box-shadow:0 0 12px currentColor}
 @media(prefers-reduced-motion:no-preference){
@@ -83,7 +83,7 @@ body.flight{--header:82px;--controls:89px}
 @media(max-width:620px){#story.arrived #sentence.complete{font-size:clamp(21px,6.25vw,36px);width:93%}#story.arrived #ending{font-size:12.6vw}#scoreline{font-size:12px}}
 @media(max-height:500px){#story.arrived #sentence.complete{font-size:min(3.6vw,7vh)}#story.arrived #ending{font-size:min(11.5vw,19vh);margin-top:6px}#scoreline{margin-top:6px}}
 </style>
-<link rel="stylesheet" href="pulse.css?v=0eb8e927"></head>
+<link rel="stylesheet" href="pulse.css?v=b2bc9740"></head>
 <body class="flight prologue">
   <header class="studio-head" id="masthead"><h1><a href="index.html" class="studio-name"><span>Sabbir Ahmed<small>PhD student · UT Dallas</small></span></a></h1><nav aria-label="Main"><a href="index.html" aria-current="page">Home</a>
       <a href="profile.html">About</a>
@@ -123,6 +123,7 @@ body.flight{--header:82px;--controls:89px}
       <section id="menu" aria-label="Paused" hidden>
         <div class="menuPlay"><button id="resume" type="button" aria-label="Play" title="Play (Space)"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M17 11v26l21-13z"/></svg></button>
          <p><strong id="menuTitle">Paused</strong><span id="menuSay"></span></p></div>
+        <p id="menuWhy"></p>
         <div class="tiles">
           <button id="menuShip" type="button"><span id="shipIcon"></span><b>Ship</b><small id="shipSay"></small></button>
           <button id="menuModel" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg><b>Model</b><small id="modelSay"></small></button>
@@ -130,7 +131,10 @@ body.flight{--header:82px;--controls:89px}
           <button id="menuAgain" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 4v6h6M4.5 10A8 8 0 1 1 5.6 16.5"/></svg><b>Start over</b><small>From layer 1</small></button>
         </div>
         <div id="speeds" role="group" aria-label="Speed">
-          <button type="button" data-mode="calm">Calm<small>Slow, no blocks</small></button><button type="button" data-mode="race">Race<small>Normal</small></button><button type="button" data-mode="storm">Overload<small>Fast, more blocks</small></button>
+          <button type="button" data-mode="calm">Calm<small>Slow, no blocks</small></button><button type="button" data-mode="race">Race<small>Normal</small></button><button type="button" data-mode="storm">Chaos<small>Fast, more blocks</small></button>
+        </div>
+        <div id="zen" role="group" aria-label="Where to fly at the next residual addition" hidden>
+          <span>Next join</span><button type="button" data-water="course">Course</button><button type="button" data-water="river">Meadow</button><button type="button" data-water="lake">Residual Lake</button>
         </div>
         <div id="mix" role="group" aria-label="Sound">
           <div><button id="menuMusic" type="button" role="switch" aria-checked="true"><span>Music</span><i aria-hidden="true"></i></button><input id="menuMusicLevel" type="range" min="0" max="100" step="5" aria-label="Music volume"></div>
@@ -157,7 +161,7 @@ body.flight{--header:82px;--controls:89px}
         <div class="reserve"><span class="energyName">Energy</span> <span id="level">100%</span>
           <div id="fuel" role="meter" aria-label="Signal energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="fill"></div></div>
         </div>
-        <button id="jet" aria-keyshortcuts="ArrowUp B" title="Boost to the next residual join (↑ or B) · costs 10 energy · keeps 25 in reserve">Boost</button>
+        <button id="jet" aria-keyshortcuts="B" title="Hold to boost (B, or ← and → together) · uses the upper half of the energy">Boost</button>
         <button id="sound" type="button" aria-pressed="false" aria-label="Flight sounds" aria-keyshortcuts="M" title="Enable flight sounds (M)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 9q2 3 0 6m3-9q4 6 0 12"/><path class="silent" d="m16 10 5 5m0-5-5 5"/></svg></button>
         <button id="whole" type="button" hidden aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path class="grow" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="shrink" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
       </div>
@@ -170,7 +174,7 @@ body.flight{--header:82px;--controls:89px}
         <div id="far"></div>
         <div id="returnPoint"></div>
       </div>
-        <div id="recovery"><button id="resumeHere"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2"><path d="M3 4v6h6M4 10a7.5 7.5 0 1 1 1.4 6"/></svg>Retry <kbd>↵</kbd></button><button id="resumeAuto">Fly on Auto <b aria-hidden="true">→</b></button><button id="wreckMenu" aria-keyshortcuts="Escape"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2"><path d="M4 6h14M4 11h14M4 16h14"/></svg>Menu</button></div><button id="wholeAfter" type="button" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path class="grow" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="shrink" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg><span>Full screen</span></button></div>
+        <div id="recovery"><button id="resumeHere"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2"><path d="M3 4v6h6M4 10a7.5 7.5 0 1 1 1.4 6"/></svg>Retry <kbd>↵</kbd></button><button id="resumeAuto">Fly on Auto <b aria-hidden="true">→</b></button><button id="wreckMenu" aria-keyshortcuts="Escape"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2"><path d="M4 6h14M4 11h14M4 16h14"/></svg>Menu</button></div></div>
       <p id="loading" role="status">Preparing the scene…</p>
       <noscript><style>.prologue #notes,.prologue .models{visibility:visible}#launch,#loading,#controls,#world aside{display:none}</style><p>Enable JavaScript to play the trace. Research and publications are available from the navigation above.</p></noscript>
       <div id="meter"><div></div></div>
@@ -194,7 +198,7 @@ body.flight{--header:82px;--controls:89px}
         <button id="auto" aria-pressed="true">Auto</button>
         <button id="tilt" aria-pressed="false" title="Steer by turning the phone like a wheel" hidden>Motion off</button>
         <select id="mode" aria-label="Flight mode">
-          <option value="calm">Calm</option><option value="race" selected>Race</option><option value="storm">Overload</option>
+          <option value="calm">Calm</option><option value="race" selected>Race</option><option value="storm">Chaos</option>
         </select>
         <button id="replay" aria-keyshortcuts="Shift+R">Start over</button>
       </div>
@@ -210,6 +214,10 @@ body.flight{--header:82px;--controls:89px}
            <a href="index.html?model=inkling&amp;start" data-key="inkling">Inkling 2 Mini <small>Thinking Machines · looped mixture of experts · about 2½ min</small></a>
            <a href="index.html?model=qwen&amp;start" data-key="qwen">Qwen4 35B-A3B <small>Alibaba · mixture of experts · delta memory and sparse attention · about 2½ min</small></a>
            <a href="index.html?model=glimmer&amp;start" data-key="glimmer">Muse Glimmer 1.5 30B <small>Meta · dense · sliding-window and global attention · about 2½ min</small></a>
+           <a href="index.html?model=kimi&amp;start" data-key="kimi">Kimi K3.1 Pro <small>Moonshot AI · delta memory and gated sparse attention · 93 layers · about 2 h 48 min</small></a>
+           <a href="index.html?model=deepseek&amp;start" data-key="deepseek">DeepSeek V4.1 Flash 1214 <small>DeepSeek · local attention and a shared sparse cache · 40 layers · about 1 h</small></a>
+           <a href="index.html?model=glm&amp;start" data-key="glm">GLM-5.4 <small>Z.ai · 28 layers run twice · 106 layer visits · about 1 h</small></a>
+           <a href="index.html?model=ergo&amp;start" data-key="ergo">Amazon Ergo <small>Amazon · local and global attention · 64 layers · about 1 h 6 min</small></a>
            <div class="files">
             <section class="classified" aria-label="OpenAI · ChatGPT, classified">
              <h3>OpenAI · ChatGPT<b>Classified</b></h3>
@@ -238,16 +246,16 @@ body.flight{--header:82px;--controls:89px}
       </section>
       <details id="notes">
       <summary>How the trace works</summary>
-      <p>With Auto off, fly straight until you steer. A path button guides one fork. Steer to cancel it. Tap ← or → to nudge the ship, hold to turn, or drag. On a phone, hold the left or right half of the screen. Both signs refill energy. Amber + adds speed. Blue − brakes and refills more, which helps before a dense stretch. The sun is your energy. It sinks as you run low, and each contact lifts it. Below 28 percent the gauge and the lights on your ship flash. At zero the lights go out and you glide for a few seconds. Hit any sign to restart. Energy and speed are game rules. The signs come from the example calculation.</p>
+      <p>With Auto off, fly straight until you steer. A path button guides one fork. Steer to cancel it. Tap ← or → to nudge the ship, hold to turn, or drag. On a phone, hold the left or right half of the screen to steer. Amber + adds energy and speed. Blue − costs some of both. The sun is your energy. It sinks as you run low, and each + lifts it. Below 28 percent the gauge and the lights on your ship flash. At zero the lights go out and you glide for a few seconds. Hit a + to restart. Energy and speed are game rules. The signs come from the example calculation. In a model a negative value is as useful as a positive one.</p>
       <p id="explain"></p>
       <p id="scores" hidden></p>
-      <p>The blocks come from the same numbers as the signals. Peaks mark the largest weight × input terms of a projection. The stepped ridges are the causal mask, where a query cannot read later positions. The ridges in the feed-forward stretch are the channel groups whose SiLU gate is closest to zero, so their product nearly vanishes. Every hairline in the floor is a channel, brighter where its number is larger. A column of signals is one output channel. Its marks are the largest weight × input terms, so flying the whole line reads one dot product. After the gate projection the ramp is SiLU itself, a small dip and then the climb. Up has no activation, so it stays flat. At every fork the same state goes down all branches at once. The glass copies of your ship fly the branches you did not take, and rejoin you where the branches rejoin. A head-on hit or running out of energy stops your flight. A wing contact costs energy and speed. Passing close scores. Retry at the last residual join, or let Auto fly. Hitting a block represents losing the tracked signal in this game. The ship breaks into channels, amber above zero and blue below, and each block removes them the way its operation would: a masked position gets softmax weight zero, a closed gate multiplies by almost zero, and a closed expert never runs. Training dropout masks activations at random, and the model does not crash into walls. The other paths keep running.</p>
-      <p>The small neutral dots show the slots in each head. We calculate a pair of example values per head and show one as a signed target. Each region spans two layers. Consecutive contacts earn extra points, and later regions pay more. Reach its contact target for a speed bonus. Choose Residual (S) to follow the unchanged input on the left until the addition. Or choose Query, Key or Value. After attention, the result is added back to the residual stream. Then choose Gate or Up. Both feed the same product. These choices move the camera while all parallel operations run. Dim signs lie off your current path.</p>
+      <p>The blocks come from the same numbers as the signals. Peaks mark the largest weight × input terms of a projection. The stepped ridges are the causal mask, where a query cannot read later positions. In a gated feed-forward layer, low gates suppress the matching channels. Every hairline in the floor is a channel, brighter where its number is larger. A column of signals is one output channel. Its marks are the largest weight × input terms, so flying the whole line reads one dot product. A ramp is a game cue. In a gated block the gate activation scales the parallel Up projection. At a router, only selected and shared experts run. The glass copies of your ship fly the branches you did not take, and rejoin you where the branches rejoin. A head-on hit or running out of energy stops your flight. A wing contact costs energy and speed. Passing close scores. Retry at the last residual join, or let Auto fly. Hitting a block represents losing the tracked signal in this game. The ship breaks into channels, amber above zero and blue below, and each block removes them the way its operation would: a masked position gets softmax weight zero, a closed gate multiplies by almost zero, and a closed expert never runs. Training dropout masks activations at random, and the model does not crash into walls. The other paths keep running.</p>
+      <p>The small neutral dots show the slots in each head. We calculate a pair of example values per displayed head or group and show one as a signed target. Each region spans two layers. Consecutive contacts earn extra points, and later regions pay more. Reach its contact target for a speed bonus. Choose Residual (S) to follow the residual path to the next join. Or follow Query, Key or Value. Gate and Up are parallel views where available. The model determines how states mix at each join. Steering changes the view while all active branches run. Dim signs lie off your current path.</p>
       <p id="scope"></p>
-      <p>In the newer models the field changes with the architecture. A delta memory shows one row of hills per token, highest where the memory holds the most. A sliding window closes keys that are too old. After ReLU² the low groups are exactly zero. In a mixture of experts the router opens eight lanes and shuts the rest. Lines on the floor are as bright as the router weight, one glass copy of your ship flies each open expert, and they come together in the weighted sum. A looped model sends you through the same weights again with the updated state, so the pattern of the terrain comes back while the numbers change.</p>
-      <p>Configurations: <a href="https://huggingface.co/allenai/OLMo-2-0425-1B/blob/main/config.json">OLMo 2 1B</a>, <a href="https://huggingface.co/allenai/OLMo-2-1124-7B/blob/main/config.json">OLMo 2 7B</a>, <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16">Dory 2.0</a>, <a href="https://thinkingmachines.ai/news/inkling-2-mini/">Inkling 2 Mini</a>, <a href="https://github.com/QwenLM/Qwen4">Qwen4</a>, <a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B">Muse Glimmer 1.5</a>.</p>
+      <p>In the newer models the field changes with the architecture. A delta memory shows one row of hills per token, highest where the memory holds the most. A sliding window closes keys that are too old. After ReLU² the low groups are exactly zero. In a mixture of experts the router opens the highest-scoring experts. Shared experts always run. Lines on the floor are as bright as the router weight, one glass copy of your ship flies each open expert, and they come together in the weighted sum. A looped model sends you through the same weights again with the updated state, so the pattern of the terrain comes back while the numbers change.</p>
+      <p>Configurations: <a href="https://huggingface.co/allenai/OLMo-2-0425-1B/blob/main/config.json">OLMo 2 1B</a>, <a href="https://huggingface.co/allenai/OLMo-2-1124-7B/blob/main/config.json">OLMo 2 7B</a>, <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16">Dory 2.0</a>, <a href="https://thinkingmachines.ai/news/inkling-2-mini/">Inkling 2 Mini</a>, <a href="https://github.com/QwenLM/Qwen4">Qwen4</a>, <a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B">Muse Glimmer 1.5</a>, <a href="https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/main/config.json">Kimi K3.1 Pro</a>, <a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/config.json">DeepSeek V4.1 Flash 1214</a>, <a href="https://huggingface.co/zai-org/GLM-5.4/blob/main/config.json">GLM-5.4</a>, <a href="https://huggingface.co/Amazon-FMR/Ergo/blob/main/config.json">Amazon Ergo</a>.</p>
       <p>I chose the sentence and its ending. The example has synthetic weights and inputs. It does not predict the ending. A tokenizer can split a word into several pieces.</p>
-      <p>↑ or B spends 10 energy to boost toward the next merge. Boost always leaves at least 25 in reserve. Each new layer restores 6. M toggles sound. Q, K, V, G and U select projections at the forks. C opens the hangar. P, Space or Esc pauses and opens the menu. R opens the model map. Shift+R restarts. Your place is saved in this browser when you leave. Start over clears it. With reduced motion, use Step to advance at your own pace.</p>
+      <p>Hold both sides of the screen, B, or ← and → together to boost. Swipe up, or press ↑, for a low jump. It clears the lit low blocks, about one in eight, and a cleared block pays the jump back. Boost and jumps only use the upper half of your energy. Each new layer restores 6. M toggles sound. Q, K, V, G and U select projections at the forks. C opens the hangar. P, Space or Esc pauses and opens the menu. R opens the model map. Shift+R restarts. Your place is saved in this browser when you leave. Start over clears it. With reduced motion, use Step to advance at your own pace.</p>
       <p><a href="architecture.html#olmo">Inspect the OLMo 2 architecture ↗</a></p>
     </details>
   </main>
