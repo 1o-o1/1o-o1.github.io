@@ -179,3 +179,151 @@ body.flight.misted:not(.docked) #world::before{display:none}
 @media(max-height:550px) and (orientation:landscape){.lost .chartField{height:min(40vh,150px)}}
 @media(max-width:360px){#world #outage #recovery button{padding:0 10px}#resumeAuto b{display:none}}
 @media(max-height:550px) and (orientation:landscape) and (pointer:fine){#world:has(~#controls #pick[hidden]) #hint,body.flight #world:has(~#controls #pick[hidden]) #warning{bottom:calc(var(--controls) + 8px)}}
+
+/* Enter the flight. */
+.flight #world #launch .enter{top:70%;display:inline-flex;align-items:center;gap:13px;padding:15px 32px 15px 24px;border-radius:40px;background:#143c49;color:#fff;font-size:clamp(19px,1.55vw,25px);font-weight:600;letter-spacing:-.01em;box-shadow:0 8px 26px #1e506726;transition:background .2s,transform .25s cubic-bezier(.2,.75,.2,1)}
+#enterShip{display:grid;width:1.75em;height:1.75em;transition:transform .35s cubic-bezier(.2,.75,.2,1)}
+.enter svg{width:100%;height:100%}
+.flight #world #launch:is(:hover,:focus-visible) .enter{background:#0d6a62;transform:translateY(-2px)}
+#launch:is(:hover,:focus-visible) #enterShip{transform:translateY(-4px)}
+@media(max-height:620px){.flight #world #launch .enter{font-size:17px;padding:11px 24px 11px 18px}}
+
+/* Pause. In flight only the pause button, Auto and Boost are on screen. The
+   rest waits in this menu. */
+#controls:not(.finished) :is(#mode,#replay){display:none}
+.lost #controls #replay{display:block}
+#controls #run{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 19px 0 15px;border-radius:24px;background:#ffffffc4;color:#143c49;font-size:15px;font-weight:650;order:3}
+#controls #run:hover{background:#fff;text-decoration:none}
+#controls #run[hidden]{display:none}
+#controls.finished #run{order:0}
+#run svg{flex:none}#run .go,#run:not([data-does=pause]) .bars{display:none}#run:not([data-does=pause]) .go{display:inline}
+.paused #world :is(#story,#zone,#chart,#cellbar,#hint,#warning,#tally,#streak),.paused #controls{visibility:hidden}
+:is(.docked,.tripOpen) #world #menu{visibility:hidden}
+#world #menu{position:absolute;inset:0;z-index:4;display:grid;justify-items:center;align-content:center;gap:clamp(13px,2.7vh,28px);padding:0 var(--pad);color:#143c49;font:600 15px/1.25 'Segoe UI',system-ui,sans-serif;text-align:center;background:radial-gradient(ellipse 80% 78% at 50% 52%,#ffffffe0,#ffffff9e 62%,#ffffff70);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#world #menu[hidden]{display:none}
+#menu button{border-radius:18px;font:inherit;color:inherit;touch-action:manipulation;transition:background .16s,box-shadow .16s,transform .2s}
+#menu button:hover{text-decoration:none}
+#menu button:focus-visible{outline:3px solid #d97c17;outline-offset:3px}
+#menu small{display:block;font-size:12.5px;font-weight:500;color:#47646c;white-space:nowrap}
+.menuPlay{display:grid;justify-items:center;gap:clamp(10px,1.9vh,18px)}
+.menuPlay p{margin:0}
+.menuPlay strong{display:block;font:400 clamp(25px,3.6vh,36px)/1.1 FirstLight,Georgia,serif;letter-spacing:-.035em}
+#menuSay{display:block;margin-top:5px;font-size:14px;font-weight:500;color:#36555e;font-variant-numeric:tabular-nums}
+#menu #resume{width:clamp(92px,15.5vh,132px);height:clamp(92px,15.5vh,132px);border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#0d4654,#157270);box-shadow:0 12px 34px #1e506745,0 0 0 9px #ffffff9c}
+#menu #resume svg{width:46%;height:46%}
+#menu #resume:hover{transform:scale(1.05);background:linear-gradient(145deg,#0f5464,#17827c)}
+#menu #resume:active{transform:scale(.97)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(640px,100%)}
+#menu .tiles button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:106px;padding:10px 6px;background:#ffffffd6;box-shadow:0 1px 0 #143c4914,0 4px 18px #234b5612}
+#menu .tiles button:hover{background:#fff;box-shadow:0 0 0 2px #0f7a7066,0 6px 22px #234b561f;transform:translateY(-2px)}
+.tiles svg{width:30px;height:30px;display:block;color:#0d6a62}
+#shipIcon svg{width:42px;height:42px;margin:-6px 0}
+.tiles b{font-weight:650;font-size:16px}
+.tiles small{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#speeds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:min(640px,100%);padding:4px;border-radius:20px;background:#143c4914}
+#menu #speeds button{min-height:52px;border-radius:16px;padding:4px 6px}
+#menu #speeds button:hover{background:#ffffff8c}
+#menu #speeds button[aria-pressed=true]{background:#143c49;color:#fff;box-shadow:0 2px 10px #143c4930}
+#menu #speeds button[aria-pressed=true] small{color:#d3e2e4}
+.switches{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px}
+#menu .switches button{display:inline-flex;align-items:center;justify-content:space-between;gap:11px;min-height:44px;padding:0 6px}
+#menu .switches button[hidden]{display:none}
+.switches i{position:relative;flex:none;width:44px;height:26px;border-radius:13px;background:#6f868d;transition:background .18s}
+.switches i:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .18s cubic-bezier(.3,.7,.3,1)}
+.switches [aria-checked=true] i{background:#0f7a70}
+.switches [aria-checked=true] i:after{transform:translateX(18px)}
+@media(prefers-reduced-motion:no-preference){
+ #world #menu:not([hidden]){animation:lossFade .16s ease-out both}
+ #menu:not([hidden]) #resume{animation:popIn .3s cubic-bezier(.2,1.25,.4,1) both}
+ @keyframes popIn{from{scale:.72}to{scale:1}}
+}
+/* Upright phone. */
+@media(max-width:760px){
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #menu .tiles button{grid-template-columns:42px minmax(0,1fr);justify-items:start;text-align:left;column-gap:10px;row-gap:0;min-height:64px;padding:8px 10px 8px 12px}
+ #menu .tiles :is(svg,#shipIcon){grid-row:1/3;align-self:center;justify-self:center}
+ .switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px;width:100%}
+ #menu .switches button{padding:0 4px}
+}
+@media(pointer:coarse){#world #menu{padding-top:var(--drop)}}
+@media(max-width:760px) and (max-height:680px){#world #menu{gap:11px}#menu #resume{width:82px;height:82px}#menu .tiles button{min-height:56px}.menuPlay{gap:12px}.menuPlay strong{display:none}}
+/* Phone on its side. Play on the left, choices on the right. */
+@media(max-height:550px) and (orientation:landscape){
+ #world #menu{grid-template-columns:minmax(150px,.42fr) minmax(0,1fr);gap:9px clamp(14px,3vw,34px);max-width:none;align-content:center}
+ .menuPlay{grid-row:1/4;align-self:center;gap:12px}
+ #menu #resume{width:clamp(84px,27vh,112px);height:clamp(84px,27vh,112px);box-shadow:0 8px 24px #1e506745,0 0 0 7px #ffffff9c}
+ .menuPlay strong{font-size:23px}#menuSay{font-size:12.5px;margin-top:3px}
+ .tiles,#speeds,.switches{width:100%;max-width:560px;justify-self:start}
+ .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ #menu .tiles button{grid-template-columns:none;justify-items:center;text-align:center;min-height:clamp(74px,25vh,92px);padding:6px 4px;gap:1px}
+ #menu .tiles :is(svg,#shipIcon){grid-row:auto}
+ .tiles svg{width:24px;height:24px}#shipIcon svg{width:36px;height:36px}
+ .tiles b{font-size:14.5px}#menu small{font-size:11px}
+ #menu #speeds button{min-height:44px;font-size:14px}
+ .switches{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:4px}
+ #menu .switches button{font-size:13px;gap:8px;padding:0 2px;min-width:0;white-space:nowrap}
+}
+@media(max-width:700px) and (max-height:550px) and (orientation:landscape){#world #menu{grid-template-columns:120px minmax(0,1fr)}#menu .switches button{font-size:12px;gap:5px}.switches i{width:36px;height:22px}.switches i:after{width:16px;height:16px}.switches [aria-checked=true] i:after{transform:translateX(14px)}}
+@media(max-width:340px){#menu #speeds small{font-size:11px;letter-spacing:-.01em}#menu #speeds button{padding:4px 2px}}
+@media(max-height:360px) and (orientation:landscape){#world #menu{row-gap:5px}#menu .tiles button{min-height:66px}#menu .tiles small{display:none}}
+/* The pause button on a phone is a round icon, away from both thumbs. */
+@media(pointer:coarse){#controls #run{background:#ffffffd9;order:0;box-shadow:0 1px 10px #234b561f}}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:550px){.fly #controls #transport #run{width:44px;min-width:44px;padding:0;margin-right:6px;font-size:0;gap:0}}
+
+/* Energy. The bar is a battery in ten cells. It flashes red before it is empty. */
+#cellbar #fuel{height:11px;border-radius:3px;background:none;-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(10% - 3px),#0000 calc(10% - 3px) 10%);mask:repeating-linear-gradient(90deg,#000 0 calc(10% - 3px),#0000 calc(10% - 3px) 10%);background:#143c492e}
+#cellbar #fill{border-radius:0}
+#cellbar:is([data-state=low],[data-state=empty]) #fuel{background:color-mix(in srgb,#143c492e,#d8330a calc(var(--alarm,0)*75%))}
+#cellbar:is([data-state=low],[data-state=empty]) #fill{background:color-mix(in srgb,#ff8a5c,#d32c06 calc(var(--alarm,0)*100%))}
+#cellbar:is([data-state=low],[data-state=empty]) .reserve{color:#a6330a;font-weight:700}
+#cellbar[data-state=empty] #level{color:#a6330a}
+
+/* Crash screen. The neurons you activated light up one after another. */
+#neurons{margin-top:.9em}
+#cells{display:flex;justify-content:center;align-items:center;gap:7px;margin:0 auto 9px;width:max-content;max-width:92%;flex-wrap:wrap}
+#cells[hidden]{display:none}
+#cells i{width:11px;height:11px;border-radius:50%;color:#e08a1e;background:radial-gradient(circle at 38% 34%,#fff 0 12%,currentColor 58%);box-shadow:0 0 9px 1px color-mix(in srgb,currentColor 62%,#0000)}
+#cells i.minus{color:#1f86cc}
+#world #outage #fired{display:block;margin:0;font:400 clamp(20px,1.95vw,31px)/1.15 FirstLight,Georgia,serif;letter-spacing:-.03em;color:#123743;text-transform:none}
+#world #outage #crash #returnPoint{margin-top:.55em}
+@media(prefers-reduced-motion:no-preference){
+ .lost #cells i{animation:fire .5s var(--d) both cubic-bezier(.2,.9,.3,1)}
+ @keyframes fire{from{opacity:.25;scale:.55;box-shadow:0 0 0 0 currentColor;filter:grayscale(1)}45%{opacity:1;scale:1.5;box-shadow:0 0 16px 5px currentColor;filter:none}to{opacity:1;scale:1}}
+ .lost #fired{animation:lossText .7s .3s both ease}
+}
+@media(max-width:760px){#cells{gap:6px}#cells i{width:9px;height:9px}}
+@media(max-width:760px) and (min-height:561px){#world #outage #crash{top:41%}}
+/* Tall phones keep the small map, so the message starts below it. */
+@media(max-width:760px) and (min-height:681px){#world #outage #crash{top:40%;transform:none}}
+@media(max-height:550px) and (orientation:landscape){#neurons{margin-top:6px}#cells{gap:5px;margin-bottom:4px;flex-wrap:nowrap}#cells i{width:8px;height:8px}#world #outage #fired{font-size:18px}}
+/* Signals can hang right behind the message. */
+#world #outage #crash:before{content:"";position:absolute;z-index:-1;inset:-14% -4% -22%;background:radial-gradient(ellipse 50% 50%,#fffdfaf0 30%,#fffdfac4 62%,#fffdfa00);pointer-events:none}
+/* The end of a glide is quiet. The message comes up slowly, and nothing jumps
+   when the page header returns. */
+@media(prefers-reduced-motion:no-preference){
+ .flight.lost.faded #world #outage{animation-duration:1.7s}
+ .lost.faded #crash strong,.lost.faded #returnPoint{animation-duration:1.5s}
+}
+@media(pointer:coarse) and (prefers-reduced-motion:no-preference){
+ body.flight.lost #world>:is(#story:not(.arrived),#zone,#chart,#tally,#streak){transition:translate .4s ease,opacity .4s ease}
+ body.flight #masthead{transition:opacity .35s ease}
+}
+#bay .craftTabs svg{width:26px;height:26px;margin:-8px 7px -8px -5px;vertical-align:middle}
+
+/* Model list. What a lab has not published is blacked out, in the grey of the
+   text around it. */
+#models .choices{margin:16px 0;grid-template-columns:minmax(0,1fr)}
+#models .choices .files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0;border-radius:0;font-size:inherit}
+.classified{padding:12px 13px 13px;border-radius:12px;background:#f1f2f2;color:#5b676c;line-height:1.3}
+.classified h3{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px 10px;margin:0 0 7px;font:600 15.5px/1.2 'Segoe UI',system-ui,sans-serif;letter-spacing:0}
+.classified h3 b{padding:3px 6px 2px;border:1.5px solid;border-radius:3px;font:700 10.5px/1.2 'Courier New',monospace;letter-spacing:.11em;text-transform:uppercase}
+.classified ul{list-style:none;margin:0;padding:0;font-size:15px}
+.classified li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0;white-space:nowrap}
+.classified span{display:inline-flex;align-items:center;gap:4px;flex:none}
+.classified span+span{flex:0 1 auto;min-width:0;justify-content:flex-end}
+.classified span+span .bar{flex:0 1 auto;min-width:0}
+.classified .bar{display:inline-block;flex:none;height:1.02em;background:currentColor;vertical-align:-.16em}
+#models .choices .classified small{display:block;margin-top:7px;font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden}
+@media(max-width:480px){#models{padding:20px 16px}#models h2{font-size:27px}.classified{padding:11px 10px 12px}.classified h3{font-size:14.5px}.classified ul{font-size:14px}.classified li{gap:6px}}
+@media(max-width:380px){.classified{padding-inline:8px}.classified h3{font-size:13.5px}.classified ul{font-size:13px}}
+@media(min-width:700px){#models{width:min(720px,94%)}#models .choices{grid-template-columns:1fr 1fr;gap:8px}#models .choices .files{grid-column:1/-1;gap:8px}}

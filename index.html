@@ -7,7 +7,7 @@
   <title>Sabbir Ahmed · PhD student, UT Dallas</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="screen.css?v=85ccb31d">
-  <script defer src="main.js?v=14bc52dc"></script>
+  <script defer src="main.js?v=25a2cf92"></script>
 <style>/* The top line doubles as a route. Destinations stay plain anchor links. */
 body #masthead{--night:#172b34;--cyan:#286480;--spark:#ae5014;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:0;margin:0 auto;width:min(91.6%,1530px);min-height:82px;height:82px;position:relative;z-index:4;background:none;border:0}
 body.studio #masthead{width:var(--width)}
@@ -83,7 +83,7 @@ body.flight{--header:82px;--controls:89px}
 @media(max-width:620px){#story.arrived #sentence.complete{font-size:clamp(21px,6.25vw,36px);width:93%}#story.arrived #ending{font-size:12.6vw}#scoreline{font-size:12px}}
 @media(max-height:500px){#story.arrived #sentence.complete{font-size:min(3.6vw,7vh)}#story.arrived #ending{font-size:min(11.5vw,19vh);margin-top:6px}#scoreline{margin-top:6px}}
 </style>
-<link rel="stylesheet" href="pulse.css?v=9716ef56"></head>
+<link rel="stylesheet" href="pulse.css?v=ce98e05d"></head>
 <body class="flight prologue">
   <header class="studio-head" id="masthead"><h1><a href="index.html" class="studio-name"><span>Sabbir Ahmed<small>PhD student · UT Dallas</small></span></a></h1><nav aria-label="Main"><a href="index.html" aria-current="page">Home</a>
       <a href="profile.html">About</a>
@@ -94,8 +94,7 @@ body.flight{--header:82px;--controls:89px}
   <main>
     <section id="world" aria-label="Follow an activation through OLMo 2 1B">
       <button type="button" id="launch" aria-label="Enter the flight">
-        
-        <span class="enter">Enter the flight  ↓</span>
+        <span class="enter"><span id="enterShip"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3L19 14 28.5 23.8 26 25.3 19.8 23 17.6 25.7H14.4L12.2 23 6 25.3 3.5 23.8 13 14Z"/></svg></span>Enter the flight</span>
       </button>
       <canvas id="view" tabindex="0" aria-label="An illustrative trace through 16 decoder blocks. Choose a path with the arrow keys, buttons or a horizontal swipe."></canvas>
       <div id="story">
@@ -121,6 +120,20 @@ body.flight{--header:82px;--controls:89px}
 </section>
 
 
+      <section id="menu" aria-label="Paused" hidden>
+        <div class="menuPlay"><button id="resume" type="button" aria-label="Play" title="Play (Space)"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round" d="M17 11v26l21-13z"/></svg></button>
+         <p><strong>Paused</strong><span id="menuSay"></span></p></div>
+        <div class="tiles">
+          <button id="menuShip" type="button"><span id="shipIcon"></span><b>Ship</b><small id="shipSay"></small></button>
+          <button id="menuModel" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg><b>Model</b><small id="modelSay"></small></button>
+          <button id="menuMap" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="19" r="2"/><circle cx="5" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><circle cx="12" cy="4" r="2"/><path d="M10.6 17.5 6.4 12.6M13.4 17.5l4.2-4.9M6.4 9.5l4.2-4M17.6 9.5l-4.2-4"/></svg><b>Map</b><small>All layers</small></button>
+          <button id="menuAgain" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 4v6h6M4.5 10A8 8 0 1 1 5.6 16.5"/></svg><b>Start over</b><small>From layer 1</small></button>
+        </div>
+        <div id="speeds" role="group" aria-label="Speed">
+          <button type="button" data-mode="calm">Calm<small>Slow, no blocks</small></button><button type="button" data-mode="race">Race<small>Normal</small></button><button type="button" data-mode="storm">Overload<small>Fast, more blocks</small></button>
+        </div>
+        <div class="switches"><button id="menuAuto" type="button" role="switch" aria-checked="false"><span>Autopilot</span><i aria-hidden="true"></i></button><button id="menuSound" type="button" role="switch" aria-checked="false"><span>Sound</span><i aria-hidden="true"></i></button><button id="menuTilt" type="button" role="switch" aria-checked="false" hidden><span>Tilt to steer</span><i aria-hidden="true"></i></button><button id="menuWhole" type="button" role="switch" aria-checked="false" hidden><span>Full screen</span><i aria-hidden="true"></i></button></div>
+      </section>
       <section id="chart" aria-label="Position in the model">
         <div class="chartTop"><span><span id="layerName">Layer 1 / 16</span><span id="pass"></span></span><button type="button" id="fullRoute" aria-expanded="false" aria-controls="courseView" aria-keyshortcuts="R">Model <kbd>R</kbd></button></div>
         <div class="chartField"><canvas id="fieldMap" role="img" aria-label="Map from above"></canvas><button type="button" id="mapSize" aria-label="Expand map" aria-expanded="false" aria-controls="fieldMap"></button></div>
@@ -148,6 +161,7 @@ body.flight{--header:82px;--controls:89px}
         <div id="broken"><svg aria-hidden="true" viewBox="0 0 220 30"><path d="M0 15H79L88 7H98L101 12" /><path d="M121 16L126 22H137L144 15H220"/><circle cx="94" cy="7" r="2.4"/><circle cx="130" cy="22" r="2.4"/><path class="loss" d="M105 5L115 14L107 14L116 25"/></svg></div>
         <span id="why"></span>
         <strong>You <em>dropped out</em></strong>
+        <div id="neurons"><div id="cells" aria-hidden="true"></div><span id="fired"></span></div>
         <div id="returnPoint"></div>
       </div>
         <div id="recovery"><button id="resumeHere"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2"><path d="M3 4v6h6M4 10a7.5 7.5 0 1 1 1.4 6"/></svg>Retry <kbd>↵</kbd></button><button id="resumeAuto">Fly on Auto <b aria-hidden="true">→</b></button><button id="switchModel" aria-haspopup="dialog">Change model</button></div><button id="wholeAfter" type="button" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path class="grow" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="shrink" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg><span>Full screen</span></button></div>
@@ -169,7 +183,7 @@ body.flight{--header:82px;--controls:89px}
         <div id="steering"><button id="left" aria-label="Steer left" aria-keyshortcuts="ArrowLeft A">←</button><span>Steer</span><button id="right" aria-label="Steer right" aria-keyshortcuts="ArrowRight D">→</button></div>
       </div>
       <div id="transport">
-        <button id="run" aria-keyshortcuts="Space P">Pause</button>
+        <button id="run" aria-keyshortcuts="Space P"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="bars" d="M5 3.5h3.4v13H5zM11.6 3.5H15v13h-3.4z"/><path class="go" d="M6 3.2v13.6L16.5 10z"/></svg><span id="runSay">Pause</span></button>
         <button id="retry" hidden>Retry</button>
         <button id="auto" aria-pressed="true">Auto</button>
         <button id="tilt" aria-pressed="false" title="Steer by turning the phone like a wheel" hidden>Tilt off</button>
@@ -182,8 +196,7 @@ body.flight{--header:82px;--controls:89px}
     <section class="models" aria-label="Model access">
         <button id="modelsOpen">Choose a model  ↗</button>
         <dialog id="models" aria-labelledby="chooseTitle">
-          <div class="dialogHead"><h2 id="chooseTitle">Choose a model</h2><button id="closeModels" aria-label="Close model selection">×</button></div>
-          <p>OLMo 2 follows every layer. The newer models visit 16 stops that cover every kind of layer they have. Picking one starts it from the beginning.</p>
+          <div class="dialogHead"><h2 id="chooseTitle">Choose a language model</h2><button id="closeModels" aria-label="Close model selection">×</button></div>
           <div class="choices">
            <a href="index.html?start" data-key="1b">OLMo 2 1B <small>Ai2 · dense · 16 layers · about 2½ min</small></a>
            <a href="index.html?model=7b&amp;start" data-key="7b">OLMo 2 7B <small>Ai2 · dense · 32 layers · about 5 min</small></a>
@@ -191,15 +204,35 @@ body.flight{--header:82px;--controls:89px}
            <a href="index.html?model=inkling&amp;start" data-key="inkling">Inkling 2 Mini <small>Thinking Machines · looped mixture of experts · about 2½ min</small></a>
            <a href="index.html?model=qwen&amp;start" data-key="qwen">Qwen4 35B-A3B <small>Alibaba · mixture of experts · delta memory and sparse attention · about 2½ min</small></a>
            <a href="index.html?model=glimmer&amp;start" data-key="glimmer">Muse Glimmer 1.5 30B <small>Meta · dense · sliding-window and global attention · about 2½ min</small></a>
-           <button disabled>OpenAI · ChatGPT <small>Locked · Architecture undisclosed</small></button>
-           <button disabled>Anthropic · Claude <small>Locked · Architecture undisclosed</small></button>
+           <div class="files">
+            <section class="classified" aria-label="OpenAI · ChatGPT, classified">
+             <h3>OpenAI · ChatGPT<b>Classified</b></h3>
+             <ul><li><span role="img" aria-label="GPT- Astra, version and size redacted">GPT-<i class="bar" style="width:3ch"></i>Astra</span><span aria-hidden="true"><i class="bar" style="width:4ch"></i>T</span></li><li><span role="img" aria-label="GPT- Sol, version and size redacted">GPT-<i class="bar" style="width:3ch"></i>Sol</span><span aria-hidden="true"><i class="bar" style="width:4ch"></i>B</span></li><li><span role="img" aria-label="GPT- Luna, version and size redacted">GPT-<i class="bar" style="width:3ch"></i>Luna</span><span aria-hidden="true"><i class="bar" style="width:4ch"></i>B</span></li></ul>
+             <small role="img" aria-label="Unreleased model, name redacted">A<i class="bar" style="width:3ch"></i> <i class="bar" style="width:9ch"></i></small>
+            </section>
+            <section class="classified" aria-label="Anthropic · Claude, classified">
+             <h3>Anthropic · Claude<b>Classified</b></h3>
+             <ul><li><span role="img" aria-label="Opus, version and size redacted">Opus<i class="bar" style="width:3ch"></i></span><span aria-hidden="true"><i class="bar" style="width:5ch"></i></span></li><li><span role="img" aria-label="Fable, version and size redacted">Fable<i class="bar" style="width:3ch"></i></span><span aria-hidden="true"><i class="bar" style="width:5ch"></i></span></li><li aria-hidden="true"><span><i class="bar" style="width:9ch"></i></span><span><i class="bar" style="width:4ch"></i></span></li></ul>
+             <small role="img" aria-label="Two internal models, numbers redacted">Model <i class="bar" style="width:2ch"></i> &nbsp;Model <i class="bar" style="width:2ch"></i></small>
+            </section>
+            <section class="classified" aria-label="Google · Gemini, classified">
+             <h3>Google · Gemini<b>Classified</b></h3>
+             <ul><li><span role="img" aria-label="Gemini Pro, version and size redacted">Gemini<i class="bar" style="width:3ch"></i>Pro</span><span aria-hidden="true"><i class="bar" style="width:5ch"></i></span></li><li><span role="img" aria-label="Gemini Flash, version and size redacted">Gemini<i class="bar" style="width:3ch"></i>Flash</span><span aria-hidden="true"><i class="bar" style="width:5ch"></i></span></li></ul>
+             <small role="img" aria-label="Redacted"><i class="bar" style="width:8ch"></i> <i class="bar" style="width:5ch"></i></small>
+            </section>
+            <section class="classified" aria-label="xAI · Grok, classified">
+             <h3>xAI · Grok<b>Classified</b></h3>
+             <ul><li><span role="img" aria-label="Grok, version and size redacted">Grok<i class="bar" style="width:3ch"></i></span><span aria-hidden="true"><i class="bar" style="width:5ch"></i></span></li><li aria-hidden="true"><span><i class="bar" style="width:9ch"></i></span><span><i class="bar" style="width:4ch"></i></span></li></ul>
+             <small role="img" aria-label="Redacted"><i class="bar" style="width:4ch"></i> <i class="bar" style="width:10ch"></i></small>
+            </section>
+           </div>
           </div>
           <a href="architecture.html">Compare six architectures ↗</a>
         </dialog>
       </section>
       <details id="notes">
       <summary>How the trace works</summary>
-      <p>With Auto off, fly straight until you steer. A path button guides one fork. Steer to cancel it. Tap ← or → to nudge the ship, hold to turn, or drag. On a phone, hold the left or right half of the screen. Both signs refill energy. Amber + adds speed. Blue − brakes and refills more, which helps before a dense stretch. The sun is your energy. It sinks as you run low, and each contact lifts it. Low energy slows you. Energy and speed are game rules. The signs come from the example calculation.</p>
+      <p>With Auto off, fly straight until you steer. A path button guides one fork. Steer to cancel it. Tap ← or → to nudge the ship, hold to turn, or drag. On a phone, hold the left or right half of the screen. Both signs refill energy. Amber + adds speed. Blue − brakes and refills more, which helps before a dense stretch. The sun is your energy. It sinks as you run low, and each contact lifts it. Below 28 percent the gauge and the lights on your ship flash. At zero the lights go out and you glide for a few seconds. Hit any sign to restart. Energy and speed are game rules. The signs come from the example calculation.</p>
       <p id="explain"></p>
       <p id="scores" hidden></p>
       <p>The blocks come from the same numbers as the signals. Peaks mark the largest weight × input terms of a projection. The stepped ridges are the causal mask, where a query cannot read later positions. The ridges in the feed-forward stretch are the channel groups whose SiLU gate is closest to zero, so their product nearly vanishes. Every hairline in the floor is a channel, brighter where its number is larger. A column of signals is one output channel. Its marks are the largest weight × input terms, so flying the whole line reads one dot product. After the gate projection the ramp is SiLU itself, a small dip and then the climb. Up has no activation, so it stays flat. At every fork the same state goes down all branches at once. The glass copies of your ship fly the branches you did not take, and rejoin you where the branches rejoin. A head-on hit or running out of energy stops your flight. A wing contact costs energy and speed. Passing close scores. Retry at the last residual join, or let Auto fly. Hitting a block represents losing the tracked signal in this game. Training dropout masks activations at random, and the model does not crash into walls. The other paths keep running.</p>
@@ -208,7 +241,7 @@ body.flight{--header:82px;--controls:89px}
       <p>In the newer models the field changes with the architecture. A delta memory shows one row of hills per token, highest where the memory holds the most. A sliding window closes keys that are too old. After ReLU² the low groups are exactly zero. In a mixture of experts the router opens eight lanes and shuts the rest. Lines on the floor are as bright as the router weight, one glass copy of your ship flies each open expert, and they come together in the weighted sum. A looped model sends you through the same weights again with the updated state, so the pattern of the terrain comes back while the numbers change.</p>
       <p>Configurations: <a href="https://huggingface.co/allenai/OLMo-2-0425-1B/blob/main/config.json">OLMo 2 1B</a>, <a href="https://huggingface.co/allenai/OLMo-2-1124-7B/blob/main/config.json">OLMo 2 7B</a>, <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16">Dory 2.0</a>, <a href="https://thinkingmachines.ai/news/inkling-2-mini/">Inkling 2 Mini</a>, <a href="https://github.com/QwenLM/Qwen4">Qwen4</a>, <a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B">Muse Glimmer 1.5</a>.</p>
       <p>I chose the sentence and its ending. The example has synthetic weights and inputs. It does not predict the ending. A tokenizer can split a word into several pieces.</p>
-      <p>↑ or B spends 10 energy to boost toward the next merge. Boost always leaves at least 25 in reserve. Each new layer restores 6. M toggles sound. Q, K, V, G and U select projections at the forks. C opens the hangar. P pauses. R opens the model map. Shift+R restarts. Your place is saved in this browser when you leave. Start over clears it. With reduced motion, use Step to advance at your own pace.</p>
+      <p>↑ or B spends 10 energy to boost toward the next merge. Boost always leaves at least 25 in reserve. Each new layer restores 6. M toggles sound. Q, K, V, G and U select projections at the forks. C opens the hangar. P, Space or Esc pauses and opens the menu. R opens the model map. Shift+R restarts. Your place is saved in this browser when you leave. Start over clears it. With reduced motion, use Step to advance at your own pace.</p>
       <p><a href="architecture.html#olmo">Inspect the OLMo 2 architecture ↗</a></p>
     </details>
   </main>
