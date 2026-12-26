@@ -76,8 +76,9 @@ body.flight{--header:82px;--controls:89px}
 @media(max-height:500px){#story.arrived #sentence.complete{font-size:min(3.6vw,7vh)}#story.arrived #ending{font-size:min(11.5vw,19vh);margin-top:6px}#scoreline{margin-top:6px}}
 .profile-links{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:-24px 0 44px -7px;padding:0}
 .profile-links li{margin:0}
-.academic .profile-links :is(a,b){display:grid;place-items:center;width:44px;height:44px;position:relative;color:var(--ink);text-decoration:none;border:0}
-.academic .profile-links a:is(:hover,:focus-visible){color:var(--accent)}
+.academic .profile-links :is(a,b){display:grid;place-items:center;width:44px;height:44px;position:relative;color:var(--muted);text-decoration:none;border:0}
+.academic .profile-links a:is(:active,:focus-visible){color:var(--accent)}
+@media(hover:hover){.academic .profile-links a:hover{color:var(--accent)}}
 .academic .profile-links b{color:var(--muted)}
 .profile-links svg{display:block;height:30px;width:auto;fill:currentColor}
 .profile-links li span{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
