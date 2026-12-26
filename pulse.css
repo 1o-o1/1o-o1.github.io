@@ -52,6 +52,8 @@ body.flight #controls #transport{grid-column:3;color:#143c49}
 #cellbar[data-state=surge] #jet{background:#c2410f;color:#fff}
 #cellbar #sound{width:44px;min-width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:#143c49}
 #cellbar #sound:hover{background:#fff9}
+#cellbar #whole{width:44px;min-width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:#143c49}#cellbar #whole[hidden]{display:none}
+:root:not(:fullscreen) #whole .shrink,:fullscreen #whole .grow{display:none}
 #sound[aria-pressed=true] .silent,#sound[aria-pressed=false] .waves{display:none}
 #hint{position:absolute;left:50%;bottom:calc(var(--controls) + 104px);transform:translateX(-50%);max-width:92%;width:max-content;padding:8px 15px;border-radius:19px;background:#ffffffeb;color:#143c49;font:600 14px/1.35 'Segoe UI',system-ui,sans-serif;text-align:center;pointer-events:none;z-index:2}
 body.flight #world #warning{bottom:calc(var(--controls) + 104px);background:#a6330a;color:#fff;border-radius:19px;font-weight:600;padding:8px 15px;z-index:3}
@@ -73,7 +75,7 @@ body.flight #controls #pick #prompt{display:none}
  .chartField{height:176px}
  #tally{top:64px}
  #cellbar{bottom:calc(var(--controls) + 2px);left:var(--pad);right:var(--pad);gap:8px}
- #cellbar .reserve{width:112px}#cellbar #sound{margin-left:auto}
+ #cellbar .reserve{width:112px}#cellbar #sound{margin-left:auto}#cellbar{gap:6px}
  #hint{bottom:calc(var(--controls) + 128px);font-size:13px}
  body.flight #controls{grid-template-columns:1fr;align-content:end;gap:2px;padding-bottom:5px}
  body.flight #controls #pilot,body.flight #controls #transport{grid-column:1}
@@ -102,10 +104,41 @@ body.flight #world #view:focus-visible{outline:none}
 @media(min-width:761px) and (min-height:551px){#world:has(~#controls #pick[hidden]) #hint,body.flight #world:has(~#controls #pick[hidden]) #warning{bottom:calc(var(--controls) + 14px)}}
 /* Keys, a mouse drag, or a finger held on one side. No arrows on screen. */
 body.flight #controls #steering{display:none}
-/* Phone. The field is the screen. The site header steps aside while flying. */
+/* Touch. The field is the whole screen and the site header floats over it. In
+   flight the header leaves, the page stops scrolling and only buttons take taps. */
 @media(pointer:coarse){
- body.flight.aloft:not(.lost):not(.tripOpen):not(.docked):has(#run[data-on]) #masthead{opacity:0;pointer-events:none;transition:opacity .5s}
- body.flight.aloft:not(.lost):not(.tripOpen):not(.docked):has(#run[data-on]) :is(#mode,#replay){display:none}
+ body.flight{--drop:46px}
+ body.flight #masthead,body.studio #masthead{position:absolute;top:0;left:0;right:0;z-index:5;margin:0 auto}
+ body.flight #world{height:100svh;min-height:0;max-height:none;margin-top:0}
+ body.flight:not(.fly):not(.prologue):not(.launching) #world>:is(#story:not(.arrived),#zone,#chart,#tally,#streak){translate:0 var(--drop)}
+ html:has(body.fly),body.fly{overflow:hidden;overscroll-behavior:none}
+ body.fly #masthead{opacity:0;pointer-events:none;transition:opacity .3s}
+ body.fly #world,body.fly #controls{touch-action:none;user-select:none;-webkit-user-select:none}
+ #mapSize{display:none}
+ #world :is(#chart,#cellbar,#zone,#tally,#hint),#controls #transport{pointer-events:none}
+ #world :is(#chart #fullRoute,#cellbar button),#controls #transport :is(button,select){pointer-events:auto}
+ body.fly :is(#mode,#replay){display:none}
+}
+@media(pointer:coarse) and (orientation:portrait){body.flight{--drop:96px}.fly #world #cellbar #whole{display:none}}
+/* On its side both thumbs rest in the lower corners, so nothing sits there. */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:550px){
+ .fly #world :is(#model,#openBay,#sound,#fullRoute){visibility:hidden;pointer-events:none}
+ .fly #world #tally{top:9px}
+ body.flight.fly #controls{position:fixed;top:36px;left:calc(var(--pad) - 6px);right:auto;bottom:auto;width:auto;height:auto;margin:0;padding:0;display:block;pointer-events:none}
+ .fly #controls #transport{justify-content:flex-start;gap:4px}
+ .fly #controls #transport button{min-height:44px;padding:0 6px;font-size:13px}
+ .fly #controls #where,.fly #controls.manual #pick{display:none}
+ body.flight.fly #controls #pick{position:fixed;left:var(--pad);right:auto;top:auto;bottom:8px;transform:none}
+ .fly #world #cellbar{left:50%;transform:translateX(-50%);bottom:7px;gap:10px}
+ .fly #world #cellbar .reserve{width:118px}
+ .fly #world #cellbar #sound,:fullscreen .fly #world #cellbar #whole{display:none}
+ .fly #world #chart{top:7px;width:146px}
+ .fly .chartField{height:min(47svh,176px)}
+ .fly #world #zone{top:9px}
+ #world #zone #widthInfo{display:none}
+ .fly #world #streak{top:25%;font-size:18px}
+ .fly #world #hint,body.flight.fly #world #warning{top:34%;bottom:auto}
+ body.fly #world:has(#hint:not([hidden])) #streak{visibility:hidden}
 }
 @media(max-width:600px){#world:has(#chart.wide) #tally{opacity:0}}
 @media(orientation:portrait) and (max-width:700px){#streak{left:var(--pad);transform:none;top:37.5%;font-size:19px;white-space:normal;max-width:58vw}}
@@ -114,4 +147,4 @@ body.flight.misted:not(.docked) #world::before{display:none}
 #world #outage #switchModel{color:#143843}
 #resumeHere svg{flex:none}
 @media(max-width:360px){#world #outage #recovery button{padding:0 10px}#resumeAuto b{display:none}}
-@media(max-height:550px) and (orientation:landscape){#world:has(~#controls #pick[hidden]) #hint,body.flight #world:has(~#controls #pick[hidden]) #warning{bottom:calc(var(--controls) + 8px)}}
+@media(max-height:550px) and (orientation:landscape) and (pointer:fine){#world:has(~#controls #pick[hidden]) #hint,body.flight #world:has(~#controls #pick[hidden]) #warning{bottom:calc(var(--controls) + 8px)}}

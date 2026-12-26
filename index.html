@@ -7,7 +7,7 @@
   <title>Sabbir Ahmed · OLMo 2 · First light</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="screen.css?v=85ccb31d">
-  <script defer src="main.js?v=ae5fdb10"></script>
+  <script defer src="main.js?v=d66b9432"></script>
 <style>/* The top line doubles as a route. Destinations stay plain anchor links. */
 body #masthead{--night:#172b34;--cyan:#286480;--spark:#ae5014;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:0;margin:0 auto;width:min(91.6%,1530px);min-height:82px;height:82px;position:relative;z-index:4;background:none;border:0}
 body.studio #masthead{width:var(--width)}
@@ -83,7 +83,7 @@ body.flight{--header:82px;--controls:89px}
 @media(max-width:620px){#story.arrived #sentence.complete{font-size:clamp(21px,6.25vw,36px);width:93%}#story.arrived #ending{font-size:12.6vw}#scoreline{font-size:12px}}
 @media(max-height:500px){#story.arrived #sentence.complete{font-size:min(3.6vw,7vh)}#story.arrived #ending{font-size:min(11.5vw,19vh);margin-top:6px}#scoreline{margin-top:6px}}
 </style>
-<link rel="stylesheet" href="pulse.css?v=143e66e1"></head>
+<link rel="stylesheet" href="pulse.css?v=852c423f"></head>
 <body class="flight prologue">
   <header class="studio-head" id="masthead"><h1><a href="index.html" class="studio-name"><span>Sabbir Ahmed<small>PhD student · UT Dallas</small></span></a></h1><nav aria-label="Main"><a href="index.html" aria-current="page">Home</a>
       <a href="profile.html">About</a>
@@ -141,6 +141,7 @@ body.flight{--header:82px;--controls:89px}
         </div>
         <button id="jet" aria-keyshortcuts="ArrowUp B" title="Boost to the next residual join (↑ or B) · costs 10 energy · keeps 25 in reserve">Boost</button>
         <button id="sound" type="button" aria-pressed="false" aria-label="Flight sounds" aria-keyshortcuts="M" title="Enable flight sounds (M)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 9q2 3 0 6m3-9q4 6 0 12"/><path class="silent" d="m16 10 5 5m0-5-5 5"/></svg></button>
+        <button id="whole" type="button" hidden aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path class="grow" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="shrink" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
       </div>
       <div id="warning" hidden role="status"></div>
       <div id="outage" hidden><div id="crash" role="status">
