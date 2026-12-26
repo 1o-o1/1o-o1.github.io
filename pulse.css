@@ -1,0 +1,117 @@
+/* Flight interface. One row above the field, one row below it, nothing over
+   the flight path. Loaded last. Uses new ids, so older rules do not apply. */
+body.flight{--controls:74px}
+body.flight #world #view{mask-image:none;position:relative;z-index:-1}
+body.flight #world::before{background:linear-gradient(180deg,#fff 2%,#ffffffde 13%,#ffffffa6 21%,#fff0 38%,#fff0 83%,#ffffffa8 93%,#fff 100%)}
+body.prologue #world :is(#chart,#cellbar,#hint,#tally,#streak,#zone,#model,#openBay,#meter),body.prologue #controls,body.prologue.dawn #controls{visibility:hidden}
+
+/* Map. Ink on the sky, no panel. */
+#chart{position:absolute;top:52px;right:var(--pad);width:clamp(206px,17.4vw,272px);color:#17424e;font:600 12px/1.2 'Segoe UI',system-ui,sans-serif;z-index:2}
+.chartTop{display:flex;align-items:baseline;justify-content:space-between}
+#chart #layerName,#chart #fullRoute{white-space:nowrap}
+#chart #layerName{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.09em;font-variant-numeric:tabular-nums}
+#pass{display:block;margin-top:3px;font-size:11px;font-weight:600;letter-spacing:.02em;color:#b8430f}#pass:empty{display:none}
+#chart #fullRoute{position:static;inset:auto;width:auto;height:auto;background:none;min-height:28px;min-width:0;padding:0;font-size:12px;font-weight:600;color:#0d6a62}
+#fullRoute kbd{font:inherit;font-size:11px;border:1px solid #0d6a6266;border-radius:4px;padding:0 4px;margin-left:3px}
+.chartField{position:relative;height:clamp(230px,42vh,390px)}
+#fieldMap{display:block;width:100%;height:100%;opacity:0}
+#chart.wide #fieldMap{opacity:1}
+#mapSize{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;background:none}
+#mapSize:hover{background:none}
+#mapSize:focus-visible{outline-offset:-3px}
+#chart.wide{width:min(360px,88vw)}
+#chart.wide .chartField{height:min(64vh,580px);background:#fbfdfcf2;border-radius:16px;margin-top:8px}
+/* Score, in the voice of the quote it replaces. */
+#tally{position:absolute;left:var(--pad);top:92px;z-index:2;color:#17424e;pointer-events:none}
+#score{font:400 clamp(30px,2.9vw,46px)/1 FirstLight,Georgia,serif;letter-spacing:-.045em;font-variant-numeric:lining-nums tabular-nums}
+#streak{position:absolute;left:50%;top:25.5%;transform:translateX(-50%);z-index:2;pointer-events:none;color:#17424e;font:400 clamp(19px,1.9vw,29px)/1.1 FirstLight,Georgia,serif;letter-spacing:-.03em;white-space:nowrap;text-shadow:0 0 14px #fffc}
+/* The sentence hangs in the sky while the ship launches, then passes overhead. */
+body.launching #world #story,body.launching.flight #world #story:not(.arrived){visibility:visible;z-index:6}
+.launching #world :is(#model,#openBay,#zone,#tally,#streak,#chart,#cellbar,#hint,#meter),.launching #controls{opacity:0}
+.aloft #world :is(#model,#openBay,#zone,#tally,#chart,#cellbar,#hint),.aloft #controls{transition:opacity .6s ease .45s}
+.flight.dawn #world #sentence,.flight.launching #world #sentence{transform:var(--sky,none);transition:transform 1.5s cubic-bezier(.45,0,.15,1)}
+.flight.aloft #world #story:not(.arrived) #sentence{transform:var(--past,none);opacity:0;transition:transform .85s cubic-bezier(.6,0,.9,.5),opacity .8s ease-in}
+.flight.aloft.settled #world #story:not(.arrived) #sentence{display:none}
+
+/* Bottom row */
+body.flight #controls{background:none;margin-top:calc(0px - var(--controls));height:var(--controls);padding:0 var(--pad)}
+body.flight #controls #where{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.flight #controls #pilot{grid-column:2}
+body.flight #controls #transport{grid-column:3;color:#143c49}
+#mode{min-width:92px;padding:0 6px;font-weight:600;font-size:14px;color:#143c49}
+.flight #world #meter{display:none}
+#cellbar{position:absolute;left:var(--pad);bottom:15px;display:flex;align-items:center;gap:12px;font:600 13px/1.2 'Segoe UI',system-ui,sans-serif;color:#143c49;z-index:2}
+#cellbar .reserve{width:clamp(120px,13vw,190px)}
+#cellbar #level{float:right;font-variant-numeric:tabular-nums}
+#cellbar #fuel{height:7px;margin-top:6px;border-radius:4px;background:#143c4924;overflow:hidden}
+#cellbar #fill{height:100%;background:#0f7a70;transform-origin:left;border-radius:4px}
+#cellbar[data-state=low] #fill{background:#c2410f}
+#cellbar[data-state=low] #level{color:#a6330a}
+#cellbar #jet{min-width:84px;min-height:44px;border-radius:22px;background:#143c49;color:#fff;font-size:14px;font-weight:650}
+#cellbar #jet:disabled{background:#143c4917;color:#47646c}
+#cellbar[data-state=surge] #jet{background:#c2410f;color:#fff}
+#cellbar #sound{width:44px;min-width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:#143c49}
+#cellbar #sound:hover{background:#fff9}
+#sound[aria-pressed=true] .silent,#sound[aria-pressed=false] .waves{display:none}
+#hint{position:absolute;left:50%;bottom:calc(var(--controls) + 104px);transform:translateX(-50%);max-width:92%;width:max-content;padding:8px 15px;border-radius:19px;background:#ffffffeb;color:#143c49;font:600 14px/1.35 'Segoe UI',system-ui,sans-serif;text-align:center;pointer-events:none;z-index:2}
+body.flight #world #warning{bottom:calc(var(--controls) + 104px);background:#a6330a;color:#fff;border-radius:19px;font-weight:600;padding:8px 15px;z-index:3}
+#world:has(#warning:not([hidden])) #hint{visibility:hidden}
+body.flight #controls #pick{bottom:calc(100% - 8px)}
+body.flight #controls #pick #prompt{display:none}
+.docked #world :is(#chart,#cellbar,#hint,#zone,#tally,#streak),.lost #world :is(#hint,#cellbar){visibility:hidden}
+.lost #world #chart{opacity:.7}
+#world:has(.arrived) :is(#chart,#cellbar,#hint,#tally,#streak){visibility:hidden}
+
+#world:has(#chart.wide) :is(#hint,#warning){visibility:hidden}
+@media(max-width:760px),(max-height:550px){#world:has(#chart.wide) :is(#story,#zone,#cellbar){visibility:hidden}body:has(#chart.wide) #controls #pilot{visibility:hidden}}
+@media(max-width:1050px){#chart{width:196px;top:46px}}
+@media(max-width:760px){
+ body.flight{--controls:112px;--pad:14px}
+ #chart{width:136px;top:30px}
+ #chart #fullRoute{font-size:10.5px;min-height:26px}#fullRoute kbd{display:none}
+ #chart #layerName{font-size:10px;letter-spacing:.02em}
+ .chartField{height:176px}
+ #tally{top:64px}
+ #cellbar{bottom:calc(var(--controls) + 2px);left:var(--pad);right:var(--pad);gap:8px}
+ #cellbar .reserve{width:112px}#cellbar #sound{margin-left:auto}
+ #hint{bottom:calc(var(--controls) + 128px);font-size:13px}
+ body.flight #controls{grid-template-columns:1fr;align-content:end;gap:2px;padding-bottom:5px}
+ body.flight #controls #pilot,body.flight #controls #transport{grid-column:1}
+ body.flight #controls #transport{justify-content:space-between}
+ body.flight #controls #pick{bottom:calc(100% + 50px)}
+ body.flight #world #warning{top:auto;left:50%;right:auto;transform:translateX(-50%);max-width:92%;width:max-content;font-size:13px;bottom:calc(var(--controls) + 128px)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body.flight{--controls:52px}
+ #chart{top:12px;width:clamp(150px,21vw,196px)}
+ .chartField{height:min(58vh,216px)}
+ #tally{top:46px}#score{font-size:26px}#streak{top:26%}
+ #cellbar{bottom:5px;gap:7px;font-size:11px;right:auto}#cellbar .reserve{width:92px}
+ #cellbar #jet{min-width:66px;min-height:40px;font-size:12px}#cellbar #sound{width:38px;min-width:38px;height:40px;margin:0}
+ body.flight #controls{grid-template-columns:1fr auto 1fr;align-content:center;padding-bottom:0}
+ body.flight #controls #pilot{grid-column:2}body.flight #controls #transport{grid-column:3;justify-content:flex-end}
+ #mode{min-width:74px;font-size:12px}
+ body.flight #controls #pick{bottom:calc(100% + 4px);left:50%;top:auto;transform:translateX(-50%)}
+ #hint,body.flight #world #warning{inset:auto auto calc(var(--controls) + 62px) 50%;transform:translateX(-50%);width:max-content;max-width:70%;font-size:12px;padding:5px 12px}
+ #fullRoute kbd{display:none}#chart #layerName,#chart #fullRoute{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#chart *{transition:none}}
+/* The canvas holds focus for the whole flight. Its ring would frame the game. */
+body.flight #world #view:focus-visible{outline:none}
+/* With no fork open, messages drop clear of the ship. */
+@media(min-width:761px) and (min-height:551px){#world:has(~#controls #pick[hidden]) #hint,body.flight #world:has(~#controls #pick[hidden]) #warning{bottom:calc(var(--controls) + 14px)}}
+/* Keys, a mouse drag, or a finger held on one side. No arrows on screen. */
+body.flight #controls #steering{display:none}
+/* Phone. The field is the screen. The site header steps aside while flying. */
+@media(pointer:coarse){
+ body.flight.aloft:not(.lost):not(.tripOpen):not(.docked):has(#run[data-on]) #masthead{opacity:0;pointer-events:none;transition:opacity .5s}
+ body.flight.aloft:not(.lost):not(.tripOpen):not(.docked):has(#run[data-on]) :is(#mode,#replay){display:none}
+}
+@media(max-width:600px){#world:has(#chart.wide) #tally{opacity:0}}
+@media(orientation:portrait) and (max-width:700px){#streak{left:var(--pad);transform:none;top:37.5%;font-size:19px;white-space:normal;max-width:58vw}}
+body.flight.misted:not(.docked) #world::before{display:none}
+/* Crash screen. Three ways on. */
+#world #outage #switchModel{color:#143843}
+#resumeHere svg{flex:none}
+@media(max-width:360px){#world #outage #recovery button{padding:0 10px}#resumeAuto b{display:none}}
+@media(max-height:550px) and (orientation:landscape){#world:has(~#controls #pick[hidden]) #hint,body.flight #world:has(~#controls #pick[hidden]) #warning{bottom:calc(var(--controls) + 8px)}}

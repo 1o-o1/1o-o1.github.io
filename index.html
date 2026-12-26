@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Fly through the layers of OLMo 2 and other open language models. Research by Sabbir Ahmed on test-time compute, activation steering and interpretability.">
+  <title>Sabbir Ahmed · OLMo 2 · First light</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="screen.css?v=85ccb31d">
+  <script defer src="main.js?v=ae5fdb10"></script>
+<style>/* The top line doubles as a route. Destinations stay plain anchor links. */
+body #masthead{--night:#172b34;--cyan:#286480;--spark:#ae5014;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:0;margin:0 auto;width:min(91.6%,1530px);min-height:82px;height:82px;position:relative;z-index:4;background:none;border:0}
+body.studio #masthead{width:var(--width)}
+#masthead h1{font-size:inherit;line-height:1;margin:0}
+body #masthead a.studio-name{display:inline-flex;align-items:center;gap:12px;color:var(--night);font:650 21px/1.13 'Segoe UI',Arial,sans-serif;letter-spacing:-.045em;text-decoration:none;white-space:nowrap;min-height:44px;flex-shrink:0}
+#masthead .studio-name small{font:450 12px/1.3 'Segoe UI',Arial,sans-serif;letter-spacing:.012em;display:block;color:#455866;margin-top:2px}
+#masthead .triform{height:35px;width:37px;flex:none;transform-origin:center;transition:transform .45s cubic-bezier(.25,.75,.3,1)}
+#masthead .studio-name:is(:hover,:focus-visible) .triform{transform:translateY(-3px) rotate(12deg)}
+body #masthead nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:clamp(22px,3vw,52px);margin:0;padding:0;min-height:46px;border:0;width:auto}
+#masthead nav:before{content:"";position:absolute;bottom:3px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#b7cbd6 6%,#e6c8a2 92%,transparent);pointer-events:none}
+body #masthead nav a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;position:relative;padding:0 0 7px;white-space:nowrap;text-decoration:none;border:0;color:var(--night);font:500 15px/1.25 'Segoe UI',Arial,sans-serif;letter-spacing:-.012em}
+body #masthead nav a:after{content:"";pointer-events:none;position:absolute;left:50%;bottom:1px;transform:translateX(-50%);height:5px;width:5px;border-radius:50%;background:#82969f;transition:transform .25s ease,box-shadow .3s ease}
+body #masthead nav a[aria-current]{color:#145571;font-weight:650}
+body #masthead nav a[aria-current]:after,body #masthead nav a:is(:hover,:focus-visible):after{background:var(--spark);box-shadow:0 0 0 2px #fff,0 0 0 3px #f7be78,0 0 8px 4px #ffbd6e42;transform:translateX(-50%) scale(1.15)}
+body #masthead nav a:is(:hover,:focus-visible){color:#8f340b}
+body.studio{background:linear-gradient(180deg,#fff 20px,#fafbfe 92px,#fff 235px) no-repeat,#fff}
+body.flight{--header:82px;--controls:89px}
+.flight #world{height:clamp(400px,calc(100svh - 48px),1150px);margin-top:-34px}
+.flight #world::before{background:linear-gradient(180deg,#fff 2%,#ffffffac 10%,transparent 25%,transparent 76%,#ffffff9c 87%,#fff 100%)}
+.flight #world #story{top:68px}
+.flight #world aside{top:47px}
+.flight #world #power{bottom:calc(var(--controls) + 12px)}
+.flight #world #warning{bottom:calc(var(--controls) + 16px)}
+.flight #controls{margin-top:calc(0px - var(--controls));height:var(--controls);position:relative;z-index:2;pointer-events:none;background:linear-gradient(180deg,#ffffff38,#ffffffef 92%)}
+.flight #controls>*{pointer-events:auto}
+.flight #world #meter{bottom:var(--controls);height:2px}
+.flight #world #view{mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 82%,transparent)}
+.flight #launch{padding-bottom:42px}
+@media(max-width:860px){
+ body #masthead,body.studio #masthead{width:calc(100% - 32px);min-height:104px;height:auto;flex-wrap:wrap;align-content:center;padding:7px 0 5px;gap:1px 0}
+ body #masthead a.studio-name{font-size:19px;gap:9px}
+ #masthead .triform{height:29px;width:31px}
+ #masthead .studio-name small{font-size:11px}
+ body #masthead nav{min-height:42px;width:100%;gap:0}
+ body #masthead nav a{font-size:clamp(12px,3.37vw,14px);min-height:42px}
+ body.flight{--header:104px}
+ .flight #world{height:clamp(455px,calc(100svh - 80px),1050px);margin-top:-24px}
+ .flight #world #story,.flight #world aside{top:39px}
+ .flight #world #power{bottom:calc(var(--controls) + 6px)}
+ .flight #world #warning{bottom:calc(var(--controls) + 59px)}
+}
+@media(max-width:760px){body.flight{--controls:122px}}
+@media(max-width:350px){body #masthead,body.studio #masthead{width:calc(100% - 18px)}body #masthead nav a{font-size:11.7px}}
+@media(max-height:550px) and (orientation:landscape) and (min-width:620px){
+ body #masthead,body.studio #masthead{min-height:51px;height:51px;padding:0;flex-wrap:nowrap}
+ body #masthead nav{width:auto;gap:14px}
+ body #masthead nav a{font-size:13px}
+ body.flight{--header:51px;--controls:62px}
+ .flight #world{min-height:252px;height:calc(100svh - 37px);margin-top:-14px}
+ .flight #world #story,.flight #world aside{top:23px}
+ .flight #world #warning{bottom:calc(var(--controls) + 7px)}
+}
+@media(prefers-reduced-motion:reduce){#masthead .triform,body #masthead nav a:after{transition:none}}
+@media(forced-colors:active){body #masthead nav a[aria-current]{text-decoration:underline}}
+
+.flight #world #story.arrived{position:absolute;inset:0;z-index:3;display:grid;align-content:center;justify-items:center;width:100%;padding:0 2vw 48px;isolation:isolate;background:#fff;border-radius:0;color:#182528;box-shadow:none;text-align:center}
+#world #story.arrived::before,#story.arrived #model{display:none}
+#story.arrived #sentence.complete{background:none;box-shadow:none;width:100%;max-width:100%;font:400 clamp(21px,3.65vw,63px)/1.11 FirstLight,Georgia,serif;letter-spacing:-.043em;text-wrap:balance}
+#story.arrived #ending{display:block;color:#193c50;margin:16px auto 0;font:400 min(13.1vw,25vh,215px)/1 FirstLight,Georgia,serif;letter-spacing:-.062em}
+#scoreline{margin:20px 0 0;color:#566269;font:500 clamp(13px,1.15vw,17px)/1.4 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#closing{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#closing i{position:absolute;top:51%;left:50%;display:block;border-radius:100%;width:var(--s);height:var(--s);background:currentColor;opacity:0;box-shadow:0 0 12px currentColor}
+@media(prefers-reduced-motion:no-preference){
+ #story.arrived{animation:whiteout .75s both}
+ #closing i{animation:converge 1.18s var(--d) both cubic-bezier(.56,.03,.42,1)}
+ #story.arrived #sentence{animation:collect .8s .35s both ease}
+ #story.arrived #ending{animation:collect 1s 1.24s both cubic-bezier(.21,.75,.16,1)}
+ #scoreline{animation:collect .75s 2s both ease}
+ @keyframes whiteout{from{background-color:#fff0}to{background-color:#fff}}
+ @keyframes converge{0%{opacity:0;transform:translate(var(--x),var(--y))}26%{opacity:.92}80%{opacity:.65}100%{opacity:0;transform:translate(0,0) scale(.3)}}
+ @keyframes collect{from{opacity:0;transform:translateY(.18em)}to{opacity:1;transform:none}}
+}
+@media(max-width:620px){#story.arrived #sentence.complete{font-size:clamp(21px,6.25vw,36px);width:93%}#story.arrived #ending{font-size:12.6vw}#scoreline{font-size:12px}}
+@media(max-height:500px){#story.arrived #sentence.complete{font-size:min(3.6vw,7vh)}#story.arrived #ending{font-size:min(11.5vw,19vh);margin-top:6px}#scoreline{margin-top:6px}}
+</style>
+<link rel="stylesheet" href="pulse.css?v=143e66e1"></head>
+<body class="flight prologue">
+  <header class="studio-head" id="masthead"><h1><a href="index.html" class="studio-name"><span>Sabbir Ahmed<small>PhD student · UT Dallas</small></span></a></h1><nav aria-label="Main"><a href="index.html" aria-current="page">Home</a>
+      <a href="profile.html">About</a>
+      <a href="lab.html">Research</a>
+      <a href="papers.html">Publications</a>
+      <a href="experience.html">Experience</a>
+    </nav></header>
+  <main>
+    <section id="world" aria-label="Follow an activation through OLMo 2 1B">
+      <button type="button" id="launch" aria-label="Enter the flight">
+        
+        <span class="enter">Enter the flight  ↓</span>
+      </button>
+      <canvas id="view" tabindex="0" aria-label="An illustrative trace through 16 decoder blocks. Choose a path with the arrow keys, buttons or a horizontal swipe."></canvas>
+      <div id="story">
+        <button type="button" id="model" aria-haspopup="dialog">OLMo 2 1B  ▾</button>
+        <button id="openBay" aria-keyshortcuts="C" aria-controls="bay" aria-expanded="false">Craft</button>
+        <p id="sentence">You can outsource your thinking,<br>but you cannot outsource your <span class="blank"><i role="img" aria-label="blank"></i>?</span><span id="ending"></span></p>
+      </div>
+      <div id="zone" aria-atomic="true"><span id="zone-layer"></span><strong id="zone-name"></strong><span id="widthInfo" hidden></span></div>
+      <div id="turn" hidden><svg aria-hidden="true" width="30" height="28" viewBox="0 0 32 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="12" width="24" height="14" rx="3"/><path d="M24 18v2M5 8C8 2 16 1 22 7M17 7h5V2"/></svg>
+       <span>Rotate your phone for a wider view</span><button id="upright">Play in portrait</button></div>
+      <section id="bay" aria-label="Choose a craft" hidden>
+  <div id="bayHead"><div><span id="bayCount">01 / 03</span><h2 id="bayName" aria-live="polite">REDACT</h2></div><button id="cancelFlight" aria-label="Cancel craft selection" title="Cancel (Esc)">×</button></div>
+  <div id="orbit" aria-hidden="true"></div>
+  <div class="deck">
+   <div class="craftTabs" role="group" aria-label="Craft preview">
+     <button data-vessel="tricone">REDACT</button>
+     <button data-vessel="swift">FASTEN</button>
+     <button data-vessel="halo">SETTLE</button>
+   </div>
+   <button id="flyNow">Fly REDACT</button>
+  </div>
+  <button id="spin" aria-label="Pause rotation" title="Pause rotation">Ⅱ</button>
+</section>
+
+
+      <section id="chart" aria-label="Position in the model">
+        <div class="chartTop"><span><span id="layerName">Layer 1 / 16</span><span id="pass"></span></span><button type="button" id="fullRoute" aria-expanded="false" aria-controls="courseView" aria-keyshortcuts="R">Model <kbd>R</kbd></button></div>
+        <div class="chartField"><canvas id="fieldMap" role="img" aria-label="Map from above"></canvas><button type="button" id="mapSize" aria-label="Expand map" aria-expanded="false" aria-controls="fieldMap"></button></div>
+      </section>
+      <div id="tally" aria-label="Score"><strong id="score">0</strong></div>
+      <div id="streak" role="status"></div>
+      <section id="courseView" hidden aria-label="Model map">
+        <div class="transit">
+          <div class="transitTop"><span id="flightModel"></span><button id="returnFlight" type="button">Back to flight <kbd>R</kbd></button></div>
+          <svg id="circuitView" role="img" aria-label="Full model and current layer"></svg>
+          <div class="tripFoot"><div><span id="coords"></span><strong id="operation"></strong><div id="tripNote"></div></div><button id="watchPath" type="button">Follow live</button></div>
+        </div>
+      </section>
+      <div id="hint" hidden></div>
+      <div id="cellbar" hidden>
+        <div class="reserve"><span class="energyName">Energy</span> <span id="level">100%</span>
+          <div id="fuel" role="meter" aria-label="Signal energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="fill"></div></div>
+        </div>
+        <button id="jet" aria-keyshortcuts="ArrowUp B" title="Boost to the next residual join (↑ or B) · costs 10 energy · keeps 25 in reserve">Boost</button>
+        <button id="sound" type="button" aria-pressed="false" aria-label="Flight sounds" aria-keyshortcuts="M" title="Enable flight sounds (M)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 9q2 3 0 6m3-9q4 6 0 12"/><path class="silent" d="m16 10 5 5m0-5-5 5"/></svg></button>
+      </div>
+      <div id="warning" hidden role="status"></div>
+      <div id="outage" hidden><div id="crash" role="status">
+        <div id="broken"><svg aria-hidden="true" viewBox="0 0 220 30"><path d="M0 15H79L88 7H98L101 12" /><path d="M121 16L126 22H137L144 15H220"/><circle cx="94" cy="7" r="2.4"/><circle cx="130" cy="22" r="2.4"/><path class="loss" d="M105 5L115 14L107 14L116 25"/></svg></div>
+        <span id="why"></span>
+        <strong>You <em>dropped out</em></strong>
+        <div id="returnPoint"></div>
+      </div>
+        <div id="recovery"><button id="resumeHere"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2"><path d="M3 4v6h6M4 10a7.5 7.5 0 1 1 1.4 6"/></svg>Retry <kbd>↵</kbd></button><button id="resumeAuto">Fly on Auto <b aria-hidden="true">→</b></button><button id="switchModel" aria-haspopup="dialog">Change model</button></div></div>
+      <p id="loading" role="status">Preparing the scene…</p>
+      <noscript><style>.prologue #notes,.prologue .models{visibility:visible}#launch,#loading,#controls,#world aside{display:none}</style><p>Enable JavaScript to play the trace. Research and publications are available from the navigation above.</p></noscript>
+      <div id="meter"><div></div></div>
+    </section>
+    <section id="controls" aria-label="Play the trace">
+      <div id="where">
+        <div><span id="place">Residual stream</span> <span id="boost"></span></div>
+        <p id="cue">Illustrative activation trace</p>
+      </div>
+      <div id="pilot">
+        <div id="pick" hidden><span id="prompt">Choose your view</span>
+          <div id="forkRow"><button id="bypassPick" aria-keyshortcuts="S" aria-pressed="false" title="Follow the left residual path (S)">Residual</button><div id="branch" role="group" aria-labelledby="prompt">
+            <button data-branch="-1">Query</button><button data-branch="0">Key</button><button data-branch="1">Value</button>
+          </div></div><div id="deadline"><i></i></div>
+        </div>
+        <div id="steering"><button id="left" aria-label="Steer left" aria-keyshortcuts="ArrowLeft A">←</button><span>Steer</span><button id="right" aria-label="Steer right" aria-keyshortcuts="ArrowRight D">→</button></div>
+      </div>
+      <div id="transport">
+        <button id="run" aria-keyshortcuts="Space P">Pause</button>
+        <button id="retry" hidden>Retry</button>
+        <button id="auto" aria-pressed="true">Auto</button>
+        <select id="mode" aria-label="Flight mode">
+          <option value="calm">Calm</option><option value="race" selected>Race</option><option value="storm">Overload</option>
+        </select>
+        <button id="replay" aria-keyshortcuts="Shift+R">Replay</button>
+      </div>
+    </section>
+    <section class="models" aria-label="Model access">
+        <button id="modelsOpen">Choose a model  ↗</button>
+        <dialog id="models" aria-labelledby="chooseTitle">
+          <div class="dialogHead"><h2 id="chooseTitle">Choose a model</h2><button id="closeModels" aria-label="Close model selection">×</button></div>
+          <p>OLMo 2 follows every layer. The newer models visit 16 stops that cover every kind of layer they have. Progress is saved separately for each.</p>
+          <div class="choices">
+           <a href="index.html" data-key="1b">OLMo 2 1B <small>Ai2 · dense · 16 layers · about 2½ min</small></a>
+           <a href="index.html?model=7b" data-key="7b">OLMo 2 7B <small>Ai2 · dense · 32 layers · about 5 min</small></a>
+           <a href="index.html?model=dory" data-key="dory">Dory 2.0 4B <small>NVIDIA · looped · delta memory and attention · about 2½ min</small></a>
+           <a href="index.html?model=inkling" data-key="inkling">Inkling 2 Mini <small>Thinking Machines · looped mixture of experts · about 2½ min</small></a>
+           <a href="index.html?model=qwen" data-key="qwen">Qwen4 35B-A3B <small>Alibaba · mixture of experts · delta memory and sparse attention · about 2½ min</small></a>
+           <a href="index.html?model=glimmer" data-key="glimmer">Muse Glimmer 1.5 30B <small>Meta · dense · sliding-window and global attention · about 2½ min</small></a>
+           <button disabled>OpenAI · ChatGPT <small>Locked · Architecture undisclosed</small></button>
+           <button disabled>Anthropic · Claude <small>Locked · Architecture undisclosed</small></button>
+          </div>
+          <a href="architecture.html">Compare six architectures ↗</a>
+        </dialog>
+      </section>
+      <details id="notes">
+      <summary>How the trace works</summary>
+      <p>With Auto off, fly straight until you steer. A path button guides one fork. Steer to cancel it. Tap ← or → to nudge the ship, hold to turn, or drag. On a phone, hold the left or right half of the screen. Both signs refill energy. Amber + adds speed. Blue − brakes and refills more, which helps before a dense stretch. The sun is your energy. It sinks as you run low, and each contact lifts it. Low energy slows you. Energy and speed are game rules. The signs come from the example calculation.</p>
+      <p id="explain"></p>
+      <p id="scores" hidden></p>
+      <p>The blocks come from the same numbers as the signals. Peaks mark the largest weight × input terms of a projection. The stepped ridges are the causal mask, where a query cannot read later positions. The ridges in the feed-forward stretch are the channel groups whose SiLU gate is closest to zero, so their product nearly vanishes. Every hairline in the floor is a channel, brighter where its number is larger. A column of signals is one output channel. Its marks are the largest weight × input terms, so flying the whole line reads one dot product. After the gate projection the ramp is SiLU itself, a small dip and then the climb. Up has no activation, so it stays flat. At every fork the same state goes down all branches at once. The glass copies of your ship fly the branches you did not take, and rejoin you where the branches rejoin. A head-on hit or running out of energy stops your flight. A wing contact costs energy and speed. Passing close scores. Retry at the last residual join, or let Auto fly. Hitting a block represents losing the tracked signal in this game. Training dropout masks activations at random, and the model does not crash into walls. The other paths keep running.</p>
+      <p>The small neutral dots show the slots in each head. We calculate a pair of example values per head and show one as a signed target. Each region spans two layers. Consecutive contacts earn extra points, and later regions pay more. Reach its contact target for a speed bonus. Choose Residual (S) to follow the unchanged input on the left until the addition. Or choose Query, Key or Value. After attention, the result is added back to the residual stream. Then choose Gate or Up. Both feed the same product. These choices move the camera while all parallel operations run. Dim signs lie off your current path.</p>
+      <p id="scope"></p>
+      <p>In the newer models the field changes with the architecture. A delta memory shows one row of hills per token, highest where the memory holds the most. A sliding window closes keys that are too old. After ReLU² the low groups are exactly zero. In a mixture of experts the router opens eight lanes and shuts the rest. Lines on the floor are as bright as the router weight, one glass copy of your ship flies each open expert, and they come together in the weighted sum. A looped model sends you through the same weights again with the updated state, so the pattern of the terrain comes back while the numbers change.</p>
+      <p>Configurations: <a href="https://huggingface.co/allenai/OLMo-2-0425-1B/blob/main/config.json">OLMo 2 1B</a>, <a href="https://huggingface.co/allenai/OLMo-2-1124-7B/blob/main/config.json">OLMo 2 7B</a>, <a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16">Dory 2.0</a>, <a href="https://thinkingmachines.ai/news/inkling-2-mini/">Inkling 2 Mini</a>, <a href="https://github.com/QwenLM/Qwen4">Qwen4</a>, <a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B">Muse Glimmer 1.5</a>.</p>
+      <p>I chose the sentence and its ending. The example has synthetic weights and inputs. It does not predict the ending. A tokenizer can split a word into several pieces.</p>
+      <p>↑ or B spends 10 energy to boost toward the next merge. Boost always leaves at least 25 in reserve. Each new layer restores 6. M toggles sound. Q, K, V, G and U select projections at the forks. C opens the hangar. P pauses. R opens the model map. Shift+R restarts. Your place is saved in this browser when you leave. Replay clears it. With reduced motion, use Step to advance at your own pace.</p>
+      <p><a href="architecture.html#olmo">Inspect the OLMo 2 architecture ↗</a></p>
+    </details>
+  </main>
+</body>
+</html>
+

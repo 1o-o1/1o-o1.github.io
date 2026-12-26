@@ -1,0 +1,338 @@
+@font-face {
+  font-family: Newsreader;
+  src: url("newsreader.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* Same top line and reading width on every supporting page. */
+body.studio {
+  --ink:#182528;
+  --muted:#4b5b5f;
+  --line:#ccd3d3;
+  --rule:#ccd3d3;
+  --accent:#125961;
+  --blue:#2447be;
+  --paper:#fff;
+  --rust:#a23a1a;
+  --display:Newsreader,Georgia,serif;
+  --mono:Consolas,"SFMono-Regular",monospace;
+  --width:min(1200px, calc(100% - clamp(40px, 11vw, 164px)));
+  background:#fff;
+  color:var(--ink);
+  font:17px/1.55 "Segoe UI",Arial,sans-serif;
+  letter-spacing:-.012em;
+  margin:0;
+}
+html:has(.studio){background:white}
+body.studio main, .studio .studio-head, .studio .studio-footer {
+  width:var(--width); max-width:none; margin:0 auto; padding:0
+}
+.studio a,.studio button,.studio summary {text-underline-offset:.22em}
+.studio :focus-visible{outline:3px solid #274eb3;outline-offset:3px}
+.studio .studio-skip {position:fixed;z-index:99;top:0;left:12px;transform:translateY(-140%);background:#fff;padding:10px 18px;color:#143c9e}
+.studio .studio-skip:focus{transform:none}
+.studio .studio-head {
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  border-bottom:1px solid var(--line);min-height:72px;position:relative;
+}
+.studio-head a.studio-name {font:700 21px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:-.045em;color:var(--ink);text-decoration:none;display:flex;align-items:center;min-height:44px}
+.studio .studio-head nav {display:flex;flex-flow:row nowrap;gap:clamp(24px,3vw,44px);margin:0;align-items:center;padding:0;justify-content:space-between;align-self:auto;background:none;border:none}
+.studio .studio-head nav a {display:flex;align-items:center;min-height:44px;border:none;font:500 15px/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:-.01em;color:var(--ink);padding:0;margin:0;text-decoration:none;white-space:nowrap}
+.studio .studio-head nav a[aria-current],.studio .studio-head nav a:hover,.studio .studio-name:hover {color:var(--accent);text-decoration:underline;text-underline-offset:6px}
+.studio .studio-footer {margin-top:clamp(40px,6vw,84px);border-top:1px solid var(--ink);display:flex;gap:14px;align-items:center;justify-content:flex-start;flex-wrap:wrap;padding:18px 0 30px;color:var(--muted);font:500 14px/1.4 "Segoe UI",Arial,sans-serif}
+.studio .studio-footer a {display:inline-flex;min-height:44px;align-items:center;flex-shrink:1;text-decoration:none;color:inherit}
+.studio .studio-footer a+a {margin-left:14px}
+.studio .studio-footer a:last-child {margin-left:auto}
+.studio .studio-footer a:hover{color:var(--ink);text-decoration:underline}
+.studio main h1,.studio .big-type {
+  color:var(--ink);font:450 clamp(50px,6.6vw,88px)/1 var(--display);letter-spacing:-.047em;
+  margin:0;text-wrap:balance;font-optical-sizing:auto
+}
+.studio main p {text-wrap:pretty}
+.studio :where(article,section,figure,main,div,h1,h2,h3)[id]{scroll-margin-top:24px}
+.studio .ordinal,.studio .study-meta,.studio .article-folio,.studio .profile-title p,.studio .role {
+  font:400 13px/1.48 var(--mono);letter-spacing:.015em;color:var(--muted)
+}
+.studio :where(.study-links,.article-folio,.sections,.pagination,.study-row) a {text-decoration:none}
+.studio :where(.study-links,.article-folio,.sections,.pagination) a:hover {text-decoration:underline}
+
+/* The research index pairs each question with its own small diagram. */
+.studio .opening {display:grid;grid-template-columns:47% 1fr;gap:4%;align-items:center;padding:clamp(42px,5vw,74px) 0 36px}
+.studio .opening p {margin:0;font:400 clamp(18px,1.47vw,21px)/1.5 "Segoe UI",Arial,sans-serif;max-width:56ch;color:#33484a}
+.studio .sections {display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:3px clamp(16px,2.2vw,33px);border-block:1px solid var(--ink);padding:3px 0;background:none}
+.studio .sections a,.studio .study-links a {display:inline-flex;align-items:center;padding:4px 0;color:var(--accent);font:550 15px/1.35 "Segoe UI",Arial,sans-serif;letter-spacing:-.015em;min-height:42px}
+.studio .sections a:last-child {margin-left:auto}
+.studio .studies ol {padding:0;margin:0;list-style:none}
+.studio .studies li {border-bottom:1px solid var(--line)}
+.studio a.study-row {display:grid;grid-template-columns:15% 40% 1fr 24px;gap:3%;align-items:center;padding:32px 0;color:var(--ink);text-decoration:none}
+.studio .edition {display:flex;align-items:center;gap:clamp(12px,2vw,30px)}
+.studio .ordinal {color:#536263}
+.studio .study-drawing {display:block;width:100px;max-width:100%;height:auto;color:var(--blue);flex-shrink:1;min-width:0}
+.studio .interrupt {stroke:#bd421d;stroke-width:2.2}
+.studio .study-meta {display:block;color:#43565b;font-size:12px;margin-bottom:10px}
+.studio .study-meta i {font-style:normal;color:#516e77;padding:0 .1em}
+.studio .study-row h2 {margin:0;color:inherit;font:450 clamp(27px,2.6vw,37px)/1.08 var(--display);letter-spacing:-.031em;max-width:25ch;text-wrap:pretty}
+.studio .study-row p {margin:0;font:400 16px/1.55 "Segoe UI",Arial,sans-serif;color:#3e5056}
+.studio .study-row .row-arrow {align-self:center;color:var(--blue);font:400 24px/1 Arial,sans-serif}
+.studio .study-row:hover h2,.studio .study-row:focus-visible h2 {color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.studio .demo {padding-block:clamp(48px,6vw,90px);border-bottom:1px solid var(--ink)}
+.studio .demo .notes h2,.studio .subhead,.studio .runnerNotes>h2,.studio .design-intro h2,.studio .teaching-title {
+  font:450 clamp(36px,3.8vw,53px)/1.06 var(--display);letter-spacing:-.036em;color:var(--ink);margin:0 0 20px
+}
+.studio .demo .notes p,.studio .runnerNotes>p,.studio .design-intro p {margin:14px 0 0;font:400 clamp(17px,1.4vw,19px)/1.55 "Segoe UI",Arial,sans-serif;color:#293c41}
+.studio .demo .notes p.note {font-size:15px;color:var(--muted)}
+.studio .subhead {margin:56px 0 20px}
+.studio .ex {display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(22px,5vw,72px);border-block:0;margin:0 0 50px;padding:0}
+.studio .ex a {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 12px;padding:17px 0;border-top:1px solid var(--line);text-decoration:none}
+.studio .ex b {color:var(--ink);font:470 24px/1.2 var(--display);letter-spacing:-.025em}
+.studio .ex span {color:var(--accent);font-size:15px}
+.studio .ex a:hover b {text-decoration:underline}
+.studio .runnerNotes {margin-top:0;padding-top:54px;border-top:1px solid var(--ink)}
+.studio .runnerNotes>p {max-width:65ch}
+.studio .study-links {display:flex;align-items:center;gap:4px 28px;flex-wrap:wrap;margin:8px 0 18px}
+.studio #runner-notes details {margin:0;border-block-start:1px solid var(--line);padding:5px 0}
+.studio #runner-notes summary {color:var(--ink);font:450 25px/1.15 var(--display);letter-spacing:-.023em;padding:11px 0}
+.studio #runner-notes details p {max-width:73ch;margin:8px 0 20px}
+
+/* Study spread. Keep the controls close to each figure and a common citation area. */
+.studio.article main,.studio[data-page=architecture] main {padding-top:clamp(22px,3vw,40px)}
+.studio.article main>section {padding-top:0}
+.studio .article-folio {display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin:0 0 24px}
+.studio .article-folio a {color:var(--accent);min-height:28px;display:inline-flex;align-items:center;text-decoration:underline}
+.studio .article-folio a:last-child {margin-left:auto}
+.studio .article-folio span:nth-child(2) {border-left:1px solid var(--line);padding-left:20px}
+.studio .article-title {display:grid;grid-template-columns:minmax(0,1fr) 110px;column-gap:28px;align-items:center;margin-bottom:26px}
+.studio .article-title h1,.studio[data-page=architecture] main h1 {font:450 clamp(40px,4.65vw,65px)/1.04 var(--display);letter-spacing:-.042em;text-wrap:pretty}
+.studio .article-title .study-drawing {grid-column:2;grid-row:1 / 3;align-self:center;width:110px}
+.studio .article-title .lead,.studio[data-page=architecture] .lead {font-size:clamp(17px,1.45vw,20px);margin:15px 0 0;max-width:75ch;line-height:1.5;color:#34474b}
+.studio.article .lesson,.studio.article .figure {margin:0 0 25px}
+.studio.article .below h3,.studio.article .readout h2,.studio .work h2,.studio #sheet h2 {font:470 clamp(24px,2.45vw,35px)/1.12 var(--display);letter-spacing:-.025em;margin:0 0 12px}
+.studio.article .below h3 {font-size:26px}
+.studio .work {padding:38px 0 0;border-top:1px solid var(--ink);border-bottom:0;margin:40px 0 0;gap:7%}
+.studio .work .credit {color:var(--muted);font:14px/1.55 "Segoe UI",Arial,sans-serif;margin:0 0 20px}
+.studio .work .library a {font:600 16px/1.42 "Segoe UI",Arial,sans-serif;color:var(--accent);text-underline-offset:4px}
+.studio .work .library p {color:var(--muted);line-height:1.55}
+.studio .work .library>div {padding:14px 0}
+.studio .work .library>div:first-child {padding-top:0}
+.studio .pagination {display:flex;justify-content:space-between;align-items:start;gap:18px;margin:42px 0 0;padding:24px 0 0;border-top:1px solid var(--line)}
+.studio .pagination a {display:grid;gap:8px;color:var(--ink);font:460 25px/1.12 var(--display);letter-spacing:-.02em;text-decoration:none;border:0;padding:0}
+.studio .pagination a:last-child {text-align:right}
+.studio .pagination a:hover {color:var(--blue)}
+.studio .pagination a span {font:13px/1.4 var(--mono);color:var(--muted)}
+.studio.article .studio-footer {margin-top:42px}
+
+/* Archive and biography */
+.studio #publications {display:block;border:0;padding:clamp(38px,5vw,72px) 0 0}
+.studio .index-head {display:block}
+.studio .pub-top {display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.studio .pub-top .allCites {margin:0;display:block;text-align:left}
+.studio .pub-top .allCites a,.studio .pub-lead a,.studio .paper a.moreMaterial {color:var(--accent);text-decoration:underline;font:550 15px/1.5 "Segoe UI",Arial,sans-serif}
+.studio .pub-lead {margin:12px 0 32px;font-size:18px}
+.studio .pub-lead a {display:inline-block;margin-left:16px}
+.studio #paper-filters:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,215px) minmax(110px,145px) minmax(150px,190px);gap:clamp(14px,2vw,30px);align-items:end;padding-top:20px;border-top:1px solid var(--ink)}
+.studio #paper-filters :is(select,input) {border-radius:0;font:400 16px/1.4 "Segoe UI",Arial,sans-serif;min-width:0;max-width:100%;color:var(--ink);padding:8px 0}
+.studio #paper-filters .search {min-width:0}
+.studio .count {font:14px/1.4 var(--mono);margin-top:10px}
+.studio .paper h3 {font:450 clamp(25px,2.15vw,31px)/1.13 var(--display);letter-spacing:-.025em}
+.studio .paper h3 a {text-decoration:none;color:var(--ink)}
+.studio .paper h3 a::after {content:none}
+.studio .paper .kind {color:var(--ink);font-weight:600}
+.studio .paper .paper-intro {margin:14px 0 0;color:#354b50;font-size:16px;line-height:1.45}
+.studio .paper a.moreMaterial {display:inline-block;position:relative;margin-top:6px;padding-block:4px}
+.studio #paper-fallback li{padding:16px 0;border-top:1px solid var(--line)}
+.studio #paper-fallback li p{font-size:15px}
+.studio #paper-more,.studio #paper-clear {color:var(--accent)}
+.studio #about {border:0;padding-top:clamp(48px,5vw,72px)}
+.studio .profile-title {grid-column:1 / 6}
+.studio .profile-title h1 {font:450 clamp(74px,9.6vw,140px)/.9 var(--display);letter-spacing:-.066em}
+.studio .profile-title p {margin-top:18px;color:var(--accent);font-size:15px}
+.studio .about-copy .story {font:450 clamp(31px,3vw,44px)/1.1 var(--display);letter-spacing:-.032em;margin-bottom:28px;max-width:28ch;color:var(--ink)}
+.studio .about-copy>p:not(.story,.role) {font-size:18px;line-height:1.58}
+.studio .about-copy a,.studio .print figcaption a {color:var(--accent);text-decoration:underline}
+.studio .about-copy a {display:inline-block;padding:10px 0}
+.studio .teaching-title {font-size:32px;margin:36px 0 6px}
+.studio .about-copy p.role {margin:4px 0 16px;font-size:14px}
+.studio .gallery li a {font:450 clamp(23px,2vw,29px)/1.25 var(--display);letter-spacing:-.023em}
+.studio #design {padding-bottom:0}
+.studio #design .highlight input {appearance:auto}
+.studio .print figcaption {line-height:1.55}
+
+/* The three technical tools retain the original keys, regions and diagram scales. */
+.studio[data-page=architecture] .inspector {margin-top:26px}
+.studio[data-page=architecture] .readHeader {padding-top:16px}
+.studio[data-page=neuron] main .task {margin:0;padding:34px 0 16px}
+.studio[data-page=neuron] .task h1 {font-size:clamp(39px,4vw,57px);line-height:1.08}
+.studio[data-page=neuron] .task p {margin:0;max-width:56ch;font-size:17px}
+.studio[data-page=mechanisms] .board-title {font-size:clamp(42px,4.5vw,66px);padding:36px 0 20px}
+.studio .drawing-tabs {display:flex;align-items:center;gap:0 clamp(14px,3vw,48px);padding:0;margin:0 0 36px;background:none;flex-wrap:wrap;justify-content:start;border-block:1px solid var(--line)}
+.studio .drawing-tabs a {display:inline-flex;align-items:center;margin:0;font:500 15px/1.4 "Segoe UI",Arial,sans-serif;color:var(--muted);min-height:46px;padding:10px 0 9px;border-bottom:2px solid transparent}
+.studio .drawing-tabs a[aria-current] {color:var(--accent);border-bottom-color:var(--accent)}
+.studio[data-page=mechanisms] .mainTitle {font:460 clamp(32px,3.3vw,47px)/1.07 var(--display);letter-spacing:-.03em}
+.studio[data-page=mechanisms] .lead {font-size:18px;max-width:70ch}
+.studio .studio-head,.studio .studio-footer,.studio .drawing-tabs {height:auto}
+@media(max-width:1000px){
+  .studio a.study-row {grid-template-columns:14% 40% 1fr 21px;gap:2.6%}
+  .studio .study-row h2 {font-size:30px}
+  .studio .study-row p {font-size:15px}
+  .studio .edition {gap:10px}
+  .studio .sections a:last-child {margin-left:0}
+  .studio #paper-filters:not([hidden]) {grid-template-columns:minmax(0,1fr) 148px 90px 158px}
+  .studio .ex a {display:grid}
+}
+@media(max-width:780px){
+  body.studio {--width:calc(100% - 44px)}
+  .studio .opening {display:block;padding:36px 0 24px}
+  .studio .opening p {margin-top:14px;font-size:17px}
+  .studio .study-row p {grid-column:2;grid-row:2}
+  .studio a.study-row {grid-template-columns:86px minmax(0,1fr) 22px;gap:12px 22px;padding:25px 0}
+  .studio .edition {flex-direction:column;align-items:start;grid-row:1/3;align-self:start}
+  .studio .study-row .row-arrow {grid-column:3;grid-row:1;align-self:start}
+  .studio .article-title {grid-template-columns:1fr 80px}
+  .studio .article-title .study-drawing {grid-row:1}
+  .studio .article-title .lead {grid-column:1/-1}
+  .studio .article-folio {gap:4px 15px;margin-bottom:16px}
+  .studio .article-folio span:nth-child(2) {padding-left:14px}
+  .studio .work {margin-top:28px;padding-top:26px}
+  .studio .demo {display:block;padding-block:38px}
+  .studio .demo .notes {margin-bottom:24px}
+  .studio #paper-filters:not([hidden]) {grid-template-columns:1.25fr .75fr 1.2fr;gap:10px 16px}
+  .studio .search {grid-column:1/-1}
+  .studio .pub-lead a {display:block;margin:8px 0 0}
+  .studio .profile-title h1 br {display:none}
+  .studio .profile-title h1 {font-size:clamp(52px,10vw,80px)}
+  .studio .profile-title p {margin:16px 0 0}
+  .studio .studio-head nav {gap:20px}
+  .studio[data-page=neuron] .task {display:block}
+}
+@media(max-width:620px) {
+  body.studio {--width:calc(100% - 36px);font-size:16px}
+  .studio .studio-head {display:block;min-height:0;padding:6px 0 0}
+  .studio .studio-head nav {gap:8px;justify-content:space-between;width:100%;flex-wrap:nowrap}
+  .studio .studio-head nav a {font-size:14px;min-height:41px;padding-bottom:5px}
+  .studio-head a.studio-name {font-size:20px;min-height:38px}
+  .studio .studio-footer {row-gap:0;column-gap:16px;margin-top:36px;font-size:13px;padding:12px 0 24px}
+  .studio .studio-footer a+a {margin-left:0}
+  .studio .studio-footer a:last-child {margin-left:0}
+  .studio .sections {column-gap:17px;padding-block:8px;row-gap:0}
+  .studio .sections a {font-size:14px;min-height:34px}
+  .studio a.study-row {grid-template-columns:minmax(0,1fr) 65px;column-gap:14px;row-gap:8px}
+  .studio .edition {grid-column:2;grid-row:1;align-self:center}
+  .studio .ordinal,.studio .row-arrow {display:none}
+  .studio .row-copy {grid-column:1;grid-row:1}
+  .studio .study-row p {grid-column:1/-1;grid-row:2}
+  .studio .study-meta {font-size:11px;margin:0 0 7px}
+  .studio .study-row h2 {font-size:clamp(25px,6.8vw,32px);line-height:1.09}
+  .studio .ex {grid-template-columns:1fr;gap:0}
+  .studio .ex a {padding:13px 0}
+  .studio .runnerNotes {padding-top:36px}
+  .studio .subhead {margin-top:38px}
+  .studio .article-folio {font-size:12px;gap:2px 10px}
+  .studio .article-folio span:nth-child(2) {display:none}
+  .studio .article-folio span:nth-child(3) {display:none}
+  .studio .article-title {display:block;margin-bottom:18px}
+  .studio .article-title .study-drawing {display:none}
+  .studio .article-title h1,.studio[data-page=architecture] main h1 {font-size:clamp(35px,9.4vw,46px);line-height:1.03}
+  .studio .article-title .lead {margin-top:12px;font-size:16px;line-height:1.48}
+  .studio .pagination a {font-size:21px}
+  .studio .pagination a span {font-size:12px}
+  .studio .pub-top {gap:12px}
+  .studio .pub-lead {font-size:16px;margin-bottom:20px}
+  .studio #paper-filters:not([hidden]) {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px}
+  .studio #paper-filters #paper-status {grid-column:1/-1}
+  .studio .paper .paper-intro {font-size:15px}
+  .studio #about {padding-top:38px;gap:26px}
+  .studio .about-copy .story {font-size:32px;margin-bottom:18px}
+  .studio .about-copy>p:not(.story,.role) {font-size:17px}
+  .studio .gallery li a {font-size:22px}
+  .studio .drawing-tabs {gap:0 18px;margin-bottom:24px}
+  .studio .drawing-tabs a {font-size:14px;min-height:40px}
+  .studio[data-page=neuron] main .task {padding-top:26px}
+  .studio[data-page=neuron] .task p {margin-top:9px}
+}
+
+.studio .demo .notes p a,.studio .runnerNotes p a {color:var(--accent);text-decoration:underline}
+.studio.article main>section.work {padding-top:32px}
+.studio .article-folio a,.studio .studio-footer a {text-underline-offset:4px}
+.studio .article-title .lead {text-wrap:pretty}
+.studio .trial h2 {font:500 clamp(24px,2vw,30px)/1.14 var(--display);letter-spacing:-.025em}
+.studio .trial p {font:400 16px/1.5 "Segoe UI",Arial,sans-serif}
+
+.studio .detail-plate {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4%;align-items:center;margin:32px 0 0;padding:32px 0 0;border-top:1px solid var(--line)}
+.studio .detail-plate picture,.studio .detail-plate img {display:block;max-width:100%;height:auto;width:100%}
+.studio .detail-plate figcaption {margin:0;text-align:left;padding:0}
+.studio .detail-plate h3 {font:450 clamp(29px,3vw,42px)/1.09 var(--display);color:var(--ink);letter-spacing:-.023em;margin:0 0 16px}
+.studio .detail-plate p {font:400 17px/1.55 'Segoe UI',Arial,sans-serif;margin:0;color:var(--muted)}
+.studio .matrix-focus {display:flex;flex-wrap:wrap;gap:6px 24px;border:none;padding:0;margin:28px 0 0;min-width:0}
+.studio .matrix-focus legend {padding:0;font:470 27px/1.2 var(--display);letter-spacing:-.02em}
+.studio .matrix-focus label {display:flex;align-items:center;gap:6px;cursor:pointer;min-height:42px;font-size:16px}
+.studio .matrix-focus input {width:17px;height:17px;margin:0;accent-color:var(--accent)}
+.studio .explain-matrix {width:100%;line-height:1.5;min-height:3em}
+.studio .explain-matrix p {display:none;margin:0}
+.studio .matrix-focus:has([value=all]:checked) .explain-matrix p:first-child,
+.studio .matrix-focus:has([value=row]:checked) .explain-matrix p:nth-child(2),
+.studio .matrix-focus:has([value=column]:checked) .explain-matrix p:nth-child(3) {display:block}
+.studio .figure:has([value=row]:checked) tbody tr:nth-child(3)>*,
+.studio .figure:has([value=column]:checked) tr>:nth-child(4) {box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+@media(max-width:780px){
+  .studio .detail-plate {display:block;margin-top:26px;padding:28px 0 0}
+  .studio .detail-plate picture {margin-top:14px}
+  .studio .matrix-focus {gap:6px 14px}
+  .studio .matrix-focus label {font-size:14px}
+  .studio .explain-matrix {font-size:15px}
+}
+@media(max-width:860px){.studio .studio-head{display:block;padding:10px 0}.studio .studio-head nav{display:grid;grid-template-columns:repeat(4,auto);gap:0}.studio .studio-head nav a{font-size:clamp(12px,3.55vw,15px);min-height:38px}}
+.academic h1{margin:60px 0 20px}
+.academic .intro{max-width:42em;font-size:22px;margin:0 0 50px}
+.academic section{display:grid;grid-template-columns:1fr 3fr;gap:20px;padding:32px 0;border-top:1px solid var(--line)}
+.academic section span{color:var(--accent);font-size:15px}
+.academic section h2{font:450 clamp(30px,3vw,42px)/1.1 var(--display);letter-spacing:-.03em;margin:0}
+.academic p{max-width:58ch;color:var(--muted)}
+.academic a{color:var(--accent)}
+@media(max-width:640px){.academic section{grid-template-columns:1fr;gap:10px}}
+.studio .recent article{display:grid;grid-template-columns:1fr 2.3fr;gap:6%;padding:40px 0;border-bottom:1px solid var(--line);text-align:left}
+.studio .recent-key{font:550 15px/1.5 "Segoe UI",Arial,sans-serif;color:var(--accent);max-width:26ch}
+.studio .recent h2{font:470 clamp(28px,3vw,41px)/1.09 var(--display);letter-spacing:-.035em;margin:0;max-width:34ch}
+.studio .recent article:first-child h2{font-size:clamp(35px,4vw,56px);max-width:29ch}
+.studio .recent h2 a,.references a{color:var(--ink);text-decoration:none}
+.studio .recent h2 a:hover,.references a:hover{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px}
+.studio .recent p{max-width:63ch;margin:14px 0;line-height:1.55;font-size:17px;color:var(--ink)}
+.studio .recent .names{font-size:15px;color:var(--muted)}
+.studio .read-study{font-size:15px;font-weight:600;color:var(--accent);text-decoration:underline}
+.studio .cost-plot{margin:32px 0 0;color:var(--ink);font-size:14px;max-width:240px}
+.studio .cost-plot div{border-top:8px solid #aab9c2;padding-top:3px;margin-top:14px;font-weight:400;white-space:nowrap}
+.studio .cost-plot div:last-child{width:66.667%;border-color:#166e6a}
+.studio .pub-top{margin:clamp(32px,5vw,70px) 0 42px}
+.studio .references{padding:0;margin:0;list-style:none;counter-reset:papers}
+.studio .references li{display:grid;grid-template-columns:60px 1fr;counter-increment:papers;gap:20px;padding:24px 0;border-top:1px solid var(--line)}
+.studio .references li:before{content:counter(papers,decimal-leading-zero);color:var(--accent);font:15px/1.5 var(--mono)}
+.studio .references h2{font:500 clamp(24px,2.2vw,30px)/1.13 var(--display);letter-spacing:-.02em;max-width:62ch;margin:0 0 10px}
+.studio .references p{margin:4px 0;font-size:15px;line-height:1.5;max-width:88ch;color:var(--muted)}
+.studio .references p:last-child{color:var(--accent)}
+@media(max-width:700px){
+ .studio .recent article{display:flex;flex-direction:column;gap:14px;padding:28px 0}
+ .studio .recent-key{max-width:none;font-size:14px;display:contents}
+ .studio .cost-plot{order:2;margin-top:8px}
+ .studio .references li{gap:8px;grid-template-columns:26px 1fr}
+ .studio .references li:before{font-size:13px}
+}
+.studio main.academic h1{margin:clamp(34px,6vw,84px) 0 20px}
+.studio .academic .intro{font-size:clamp(19px,2.2vw,29px);line-height:1.45;letter-spacing:-.02em;max-width:47ch}
+.studio .recent .illustrated{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4.5%;align-items:start}
+.studio .illustrated .recent-key{max-width:none;margin:0 0 14px;display:block}
+.studio .recent .illustrated h2{font-size:clamp(31px,3.3vw,46px);text-wrap:pretty}
+.studio .recent .illustrated:first-child h2{font-size:clamp(33px,3.75vw,52px)}
+.studio .recent-art{display:block;padding:0;margin:0;max-width:640px;align-self:center}
+.studio .recent-art img{display:block;max-width:100%;width:100%;height:auto}
+.studio .recent-art figcaption{padding:14px 0 0;border-top:1px solid var(--line);font:400 15px/1.47 'Segoe UI',Arial,sans-serif;max-width:66ch;color:var(--muted);margin:10px 0 0}
+.studio .recent-art a,.studio .references p a,.studio .recent details a{color:var(--accent);text-decoration:underline}
+.studio .recent details{margin:14px 0 0;padding:0;background:white;border:0}
+.studio .recent details summary{font:550 16px/1.45 'Segoe UI',Arial,sans-serif;cursor:pointer;color:var(--accent);padding:10px 0}
+.studio .academic{padding-top:clamp(36px,5vw,70px)}
+.studio main.academic h1{margin:0 0 18px}
+@media(max-width:900px){
+ .studio .recent .illustrated{display:flex;flex-direction:column;gap:12px}
+ .studio .recent .illustrated .recent-key{font-size:14px}
+ .studio .recent-art{margin-top:4px;width:100%}
+ .studio .recent-art figcaption{font-size:14px}
+}

@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Adjust one neuron · Sabbir Ahmed</title>
+  <style>:root {
+  --ink: #263344;
+  --muted: #506075;
+  --brown: #674e50;
+  --plum: #6c3976;
+  --lavender: #cdb4db;
+  --mint: #a9e8de;
+  --cream: #fff8ed;
+  --line: #d7d9dc;
+  --success: #126155;
+  --mono: Consolas, 'SFMono-Regular', 'Liberation Mono', monospace;
+  font: 16px/1.48 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, h3, p, dl, dd, figure, fieldset, legend { margin: 0 }
+button, input, summary, a { touch-action: manipulation; cursor: pointer; color: inherit; font: inherit }
+a, button { text-underline-offset: .25em }
+button { padding: 0; border: 0; background: none; min-height: 44px; min-width: 44px }
+button:disabled, [aria-disabled=true] { color: #687180; cursor: default }
+button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 3px solid #195fa7;
+  outline-offset: 2px;
+  z-index: 2;
+  position: relative;
+}
+.skip { position: absolute; left: 8px; top: -100px; padding: 12px; background: #fff }
+.skip:focus-visible { position: absolute; top: 8px }
+.shell { width: min(1200px, 89%); margin-inline: auto }
+.row, .mast, nav, figcaption, .readout, .transport { display: flex; justify-content: space-between; align-items: center }
+header { padding: 32px 0 28px; border-bottom: 1px solid var(--ink) }
+h1 { font-size: clamp(32px, 3.25vw, 46px); font-weight: 400; letter-spacing: -.05em; line-height: 1.1 }
+h1 b { font-weight: 680 }
+nav { gap: clamp(24px, 3vw, 42px); font-size: 15px }
+nav a { color: var(--ink); font-weight: 550; text-decoration: none; padding-block: 11px }
+nav a:hover, .actions button:not(:disabled):hover { text-decoration: underline }
+header p { margin-top: 12px; font-size: clamp(16px, 1.3vw, 18px); letter-spacing: -.015em; text-wrap: pretty; max-width: 64ch }
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.26fr) minmax(342px, 1fr);
+  grid-template-rows: auto 1fr auto;
+  column-gap: clamp(34px, 6vw, 96px);
+  padding: 38px 0;
+  align-items: start;
+}
+.task, #playground { grid-column: 2 }
+h2 { line-height: 1.09; font-size: clamp(28px, 2.4vw, 38px); font-weight: 650; letter-spacing: -.047em; text-wrap: balance }
+.task p { margin-top: 10px; font-size: 17px; line-height: 1.42; text-wrap: pretty }
+.circuit { grid-area: 1 / 1 / 3 / 2; min-width: 0 }
+figcaption, .readout, #explanation { color: var(--muted); font-size: 14px; line-height: 1.4 }
+figcaption { margin-bottom: 15px; gap: 4px 12px; flex-wrap: wrap }
+figcaption span:first-child { font-weight: 600; color: var(--ink) }
+#network { width: 100%; background: var(--cream); display: block; font-family: 'Segoe UI', Arial, sans-serif }
+#network text { text-anchor: middle; fill: var(--ink); font-size: 19px; font-weight: 600 }
+#network .large { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums }
+#network .token-name { font: 600 30px Georgia, serif; letter-spacing: -.04em }
+#network .sub { font-size: 18px; fill: var(--muted); font-weight: 400 }
+#network .bias-label { text-anchor: start }
+.wires path, .callout { fill: none; stroke: #434f63; stroke-width: 1.8 }
+.wires path { marker-end: url(#tip) }
+.wires .own { stroke: var(--plum); stroke-width: 2.6 }
+.wire-label text { paint-order: stroke; stroke: var(--cream); stroke-width: 9; stroke-linejoin: round }
+#network #edge-a, #network #edge-b, #network .bias-label { fill: var(--plum) }
+.peer circle, .halo, .center, .input-nodes rect, .scorebox { stroke: var(--brown); stroke-width: 1.8; fill: white }
+.peer circle { fill: var(--mint) }
+.center { fill: var(--lavender); stroke: var(--plum) }
+.halo { stroke-width: 2.5; stroke: var(--plum) }
+.input-nodes rect { stroke: #586476 }
+.scorebox { stroke-width: 2.2 }
+#network.hit .scorebox { fill: var(--mint) }
+.current rect, .current .halo, .current .peer circle { stroke-width: 3.8 }
+#network .current .token-name { fill: var(--plum); text-decoration: underline; text-underline-offset: 4px }
+#signals circle { fill: var(--plum); stroke: white; stroke-width: 1.8 }
+.readout { padding: 12px 16px; background: var(--cream); border-top: 1px solid #ded6c9; flex-wrap: wrap; gap: 6px }
+#sum { font: bold 17px/1.4 var(--mono); color: var(--ink) }
+.transport { margin-top: 14px; justify-content: flex-start; gap: 8px }
+.transport button { font-weight: 600; font-size: 15px }
+.transport button:not(#replay) { border: 1px solid var(--ink) }
+.transport #step, .transport #back { font-size: 20px }
+.transport #play { min-width: 116px; background: var(--ink); color: white }
+.transport #replay { margin-left: auto }
+.transport button:not([aria-disabled=true]):hover { box-shadow: inset 0 -3px var(--lavender) }
+#explanation { min-height: 3em; margin-top: 10px; text-wrap: pretty }
+
+/* One set of weights drives the four columns. */
+.parameters { border: none; padding: 4px 0 0; min-width: 0; margin: 20px 0 24px }
+legend, .goals h3 { padding: 0; font-size: 16px; font-weight: 650 }
+legend { color: var(--plum); width: 100% }
+#active-score { display: none }
+.adjust { display: grid; grid-template-columns: 84px 44px 1fr 44px 36px; align-items: center; font-size: 15px }
+.adjust button { font-size: 22px; font-weight: 500 }
+.adjust button:not([aria-disabled=true]):hover { background: #f5eef8 }
+.adjust span { text-align: right; color: var(--plum); font: bold 18px var(--mono) }
+.adjust input {
+  width: 100%; min-width: 0; margin: 0; appearance: none; height: 44px;
+  background: repeating-linear-gradient(to right, #93929d 0px 1px, transparent 1px 25%) center / calc(100% - 18px) 10px no-repeat;
+  accent-color: var(--plum);
+}
+.adjust input:focus-visible { outline-offset: -2px }
+.adjust input::-webkit-slider-runnable-track { background: #777486; height: 2px }
+.adjust input::-moz-range-track { background: #777486; height: 2px }
+.adjust input::-webkit-slider-thumb {
+  appearance: none; height: 19px; width: 19px; border-radius: 50%;
+  background: var(--lavender); border: 2px solid var(--plum); margin-top: -8px;
+}
+.adjust input::-moz-range-thumb { height: 16px; width: 16px; border-radius: 50%; background: var(--lavender); border: 2px solid var(--plum) }
+.formula { border-left: 3px solid var(--plum); margin-top: 6px; padding: 9px 12px; color: #54305e; background: #f6f0fa; font: 15px/1.4 var(--mono) }
+.goals { margin-bottom: 10px }
+#progress { font-size: 14px; color: var(--success) }
+.ledger { display: grid; grid-template-columns: 64px repeat(4, minmax(0, 1fr)); font-size: 15px; color: var(--muted); border-block: 1px solid var(--line) }
+.ledger > * { display: grid; grid-template-rows: 36px repeat(3, 31px); align-items: center; padding-bottom: 6px }
+.ledger button { font: 15px var(--mono); position: relative }
+.ledger button span:first-child { font: 650 17px 'Segoe UI', Arial, sans-serif; color: var(--ink) }
+.ledger button[aria-pressed=true] { background: var(--cream); box-shadow: 0 -2px var(--brown) }
+.ledger button:hover span:first-child { text-decoration: underline }
+.ledger b { color: var(--ink); font-size: 17px }
+.ledger button.matched b { color: var(--success); background: #d9f6ef; line-height: 31px }
+.ledger button.matched b::after { content: ' ✓'; font-family: Arial, sans-serif; font-size: 13px }
+#feedback { margin-top: 12px; font-size: 15px; min-height: 1.5em; text-wrap: pretty }
+.won #feedback { color: var(--success); font-weight: 600 }
+.actions { justify-content: flex-end; gap: 20px; font-size: 15px }
+#hint { margin-right: auto; color: var(--plum); font-weight: 600 }
+#tip-text { margin-bottom: 8px; font-size: 15px; text-wrap: pretty }
+.notes { grid-column: 1 / -1; margin-top: 28px; border-block: 1px solid var(--ink); display: grid; grid-template-columns: 1fr 1fr; gap: 6vw }
+summary { min-height: 54px; padding-block: 14px; font-weight: 600 }
+details[open] { padding-bottom: 24px }
+details p, dl { margin: 0 0 12px; text-wrap: pretty }
+dl > div { display: flex; gap: 12px; color: var(--muted); font: 15px/1.65 var(--mono) }
+dt { min-width: 4em }
+body:not(.ready) :is(.transport,.parameters,.ledger,.actions,.goals,#feedback) { display: none }
+@media (max-width: 930px) {
+  .shell { width: 92% }
+  main { column-gap: 24px }
+  .adjust { grid-template-columns: 72px 44px minmax(40px,1fr) 44px 28px }
+}
+@media (max-width: 780px) {
+  .shell { width: min(92%, 560px) }
+  header { padding-block: 16px }
+  .mast { flex-direction: column; align-items: start; gap: 6px }
+  nav { width: 100%; gap: 8px; font-size: 14px }
+  header p { margin-top: 6px }
+  main { display: flex; flex-direction: column; padding-block: 22px; gap: 18px }
+  main > * { width: 100% }
+  .task p { font-size: 16px; margin-top: 7px }
+  .parameters { margin: 0 0 20px }
+  #active-score { display: inline; float: right; font-size: 14px; color: var(--ink); font-weight: 500 }
+  .circuit { display: grid; grid-template-columns: 1fr }
+  #explanation { margin-top: 6px }
+  figcaption { margin-bottom: 6px; font-size: 13px }
+  .readout { padding: 9px 10px; font-size: 13px }
+  #sum { font-size: 15px }
+  .transport { margin-top: 10px }
+  .notes { display: block; margin-top: 0 }
+  details + details { border-top: 1px solid var(--line) }
+  .ledger { grid-template-columns: 54px repeat(4, minmax(0, 1fr)) }
+  .ledger button span:first-child { font-size: 16px }
+}
+@media (max-width: 380px) {
+  h1 { font-size: 28px }
+  h2 { font-size: 25px }
+  nav, figcaption { font-size: 13px }
+  .ledger, .ledger button { font-size: 14px }
+  .ledger button span:first-child { font-size: 15px }
+  .formula { font-size: 14px }
+  #sum { font-size: 14px }
+  .transport { gap: 6px }
+  .transport #play { min-width: 100px }
+}
+@media (forced-colors: active) {
+  .adjust input { appearance: auto }
+  .ledger button[aria-pressed=true] { border-block: 2px solid LinkText }
+  #network text { fill: CanvasText; stroke: none }
+  .wires path, #network circle, #network rect { stroke: CanvasText; fill: Canvas }
+}
+.folio a{display:inline-flex;align-items:center;min-height:30px}
+.work{margin:26px 0 20px;border-block:1px solid #c7cfcf;padding:28px 0;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:6%;font-size:16px}
+.work h2{font:650 clamp(22px,2.4vw,30px)/1.15 'Segoe UI',sans-serif;letter-spacing:-.03em}.work p{margin:9px 0 15px;line-height:1.55}.work a,.reading a{color:#07577d;text-decoration:underline;text-underline-offset:3px;line-height:1.4;font-weight:600}.work .credit{color:#40505a;font-size:15px}
+.library>div{border-top:1px solid #c7cfcf;padding:10px 0}.library>div:first-child{border:0;padding-top:0}.library p{line-height:1.42;margin:4px 0;font-size:15px;color:#40505a}
+.reading{width:min(100%,995px);margin:26px auto 30px}.reading img{display:block;width:100%;height:auto}.reading figcaption{display:block;max-width:75ch;margin:6px auto;color:#33414c;font-size:15px;line-height:1.5}
+.reading summary{font-size:15px;color:#07577d;cursor:pointer;font-weight:600}.reading details[open] .expand{max-height:75vh;overflow:auto;outline-offset:3px}.reading details img{width:985px;max-width:none}
+.stepCheck{margin:20px 0 10px;max-width:72ch}.stepCheck summary{cursor:pointer;font-weight:650;line-height:1.45}.stepCheck p{margin-top:10px}
+@media(max-width:780px){.work{display:block}.library{margin-top:20px}.reading{margin:20px 0}.reading img{min-width:0}.work h2{overflow-wrap:anywhere}}
+</style>
+  
+<meta name="description" content="Change two weights and one bias to match four scores in a small neural network.">
+    <link rel="icon" href="mark.svg"><link rel="preload" href="newsreader.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="studio.css?v=0fafe516"><noscript><style>.transport,.parameters,#playground button,#playground input{display:none!important}</style></noscript><style>/* The top line doubles as a route. Destinations stay plain anchor links. */
+body #masthead{--night:#172b34;--cyan:#286480;--spark:#ae5014;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:0;margin:0 auto;width:min(91.6%,1530px);min-height:82px;height:82px;position:relative;z-index:4;background:none;border:0}
+body.studio #masthead{width:var(--width)}
+#masthead h1{font-size:inherit;line-height:1;margin:0}
+body #masthead a.studio-name{display:inline-flex;align-items:center;gap:12px;color:var(--night);font:650 21px/1.13 'Segoe UI',Arial,sans-serif;letter-spacing:-.045em;text-decoration:none;white-space:nowrap;min-height:44px;flex-shrink:0}
+#masthead .studio-name small{font:450 12px/1.3 'Segoe UI',Arial,sans-serif;letter-spacing:.012em;display:block;color:#455866;margin-top:2px}
+#masthead .triform{height:35px;width:37px;flex:none;transform-origin:center;transition:transform .45s cubic-bezier(.25,.75,.3,1)}
+#masthead .studio-name:is(:hover,:focus-visible) .triform{transform:translateY(-3px) rotate(12deg)}
+body #masthead nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:clamp(22px,3vw,52px);margin:0;padding:0;min-height:46px;border:0;width:auto}
+#masthead nav:before{content:"";position:absolute;bottom:3px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#b7cbd6 6%,#e6c8a2 92%,transparent);pointer-events:none}
+body #masthead nav a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;position:relative;padding:0 0 7px;white-space:nowrap;text-decoration:none;border:0;color:var(--night);font:500 15px/1.25 'Segoe UI',Arial,sans-serif;letter-spacing:-.012em}
+body #masthead nav a:after{content:"";pointer-events:none;position:absolute;left:50%;bottom:1px;transform:translateX(-50%);height:5px;width:5px;border-radius:50%;background:#82969f;transition:transform .25s ease,box-shadow .3s ease}
+body #masthead nav a[aria-current]{color:#145571;font-weight:650}
+body #masthead nav a[aria-current]:after,body #masthead nav a:is(:hover,:focus-visible):after{background:var(--spark);box-shadow:0 0 0 2px #fff,0 0 0 3px #f7be78,0 0 8px 4px #ffbd6e42;transform:translateX(-50%) scale(1.15)}
+body #masthead nav a:is(:hover,:focus-visible){color:#8f340b}
+body.studio{background:linear-gradient(180deg,#fff 20px,#fafbfe 92px,#fff 235px) no-repeat,#fff}
+body.flight{--header:82px;--controls:89px}
+.flight #world{height:clamp(400px,calc(100svh - 48px),1150px);margin-top:-34px}
+.flight #world::before{background:linear-gradient(180deg,#fff 2%,#ffffffac 10%,transparent 25%,transparent 76%,#ffffff9c 87%,#fff 100%)}
+.flight #world #story{top:68px}
+.flight #world aside{top:47px}
+.flight #world #power{bottom:calc(var(--controls) + 12px)}
+.flight #world #warning{bottom:calc(var(--controls) + 16px)}
+.flight #controls{margin-top:calc(0px - var(--controls));height:var(--controls);position:relative;z-index:2;pointer-events:none;background:linear-gradient(180deg,#ffffff38,#ffffffef 92%)}
+.flight #controls>*{pointer-events:auto}
+.flight #world #meter{bottom:var(--controls);height:2px}
+.flight #world #view{mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 82%,transparent)}
+.flight #launch{padding-bottom:42px}
+@media(max-width:860px){
+ body #masthead,body.studio #masthead{width:calc(100% - 32px);min-height:104px;height:auto;flex-wrap:wrap;align-content:center;padding:7px 0 5px;gap:1px 0}
+ body #masthead a.studio-name{font-size:19px;gap:9px}
+ #masthead .triform{height:29px;width:31px}
+ #masthead .studio-name small{font-size:11px}
+ body #masthead nav{min-height:42px;width:100%;gap:0}
+ body #masthead nav a{font-size:clamp(12px,3.37vw,14px);min-height:42px}
+ body.flight{--header:104px}
+ .flight #world{height:clamp(455px,calc(100svh - 80px),1050px);margin-top:-24px}
+ .flight #world #story,.flight #world aside{top:39px}
+ .flight #world #power{bottom:calc(var(--controls) + 6px)}
+ .flight #world #warning{bottom:calc(var(--controls) + 59px)}
+}
+@media(max-width:760px){body.flight{--controls:122px}}
+@media(max-width:350px){body #masthead,body.studio #masthead{width:calc(100% - 18px)}body #masthead nav a{font-size:11.7px}}
+@media(max-height:550px) and (orientation:landscape) and (min-width:620px){
+ body #masthead,body.studio #masthead{min-height:51px;height:51px;padding:0;flex-wrap:nowrap}
+ body #masthead nav{width:auto;gap:14px}
+ body #masthead nav a{font-size:13px}
+ body.flight{--header:51px;--controls:62px}
+ .flight #world{min-height:252px;height:calc(100svh - 37px);margin-top:-14px}
+ .flight #world #story,.flight #world aside{top:23px}
+ .flight #world #warning{bottom:calc(var(--controls) + 7px)}
+}
+@media(prefers-reduced-motion:reduce){#masthead .triform,body #masthead nav a:after{transition:none}}
+@media(forced-colors:active){body #masthead nav a[aria-current]{text-decoration:underline}}
+
+.flight #world #story.arrived{position:absolute;inset:0;z-index:3;display:grid;align-content:center;justify-items:center;width:100%;padding:0 2vw 48px;isolation:isolate;background:#fff;border-radius:0;color:#182528;box-shadow:none;text-align:center}
+#world #story.arrived::before,#story.arrived #model{display:none}
+#story.arrived #sentence.complete{background:none;box-shadow:none;width:100%;max-width:100%;font:400 clamp(21px,3.65vw,63px)/1.11 FirstLight,Georgia,serif;letter-spacing:-.043em;text-wrap:balance}
+#story.arrived #ending{display:block;color:#193c50;margin:16px auto 0;font:400 min(13.1vw,25vh,215px)/1 FirstLight,Georgia,serif;letter-spacing:-.062em}
+#scoreline{margin:20px 0 0;color:#566269;font:500 clamp(13px,1.15vw,17px)/1.4 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#closing{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#closing i{position:absolute;top:51%;left:50%;display:block;border-radius:100%;width:var(--s);height:var(--s);background:currentColor;opacity:0;box-shadow:0 0 12px currentColor}
+@media(prefers-reduced-motion:no-preference){
+ #story.arrived{animation:whiteout .75s both}
+ #closing i{animation:converge 1.18s var(--d) both cubic-bezier(.56,.03,.42,1)}
+ #story.arrived #sentence{animation:collect .8s .35s both ease}
+ #story.arrived #ending{animation:collect 1s 1.24s both cubic-bezier(.21,.75,.16,1)}
+ #scoreline{animation:collect .75s 2s both ease}
+ @keyframes whiteout{from{background-color:#fff0}to{background-color:#fff}}
+ @keyframes converge{0%{opacity:0;transform:translate(var(--x),var(--y))}26%{opacity:.92}80%{opacity:.65}100%{opacity:0;transform:translate(0,0) scale(.3)}}
+ @keyframes collect{from{opacity:0;transform:translateY(.18em)}to{opacity:1;transform:none}}
+}
+@media(max-width:620px){#story.arrived #sentence.complete{font-size:clamp(21px,6.25vw,36px);width:93%}#story.arrived #ending{font-size:12.6vw}#scoreline{font-size:12px}}
+@media(max-height:500px){#story.arrived #sentence.complete{font-size:min(3.6vw,7vh)}#story.arrived #ending{font-size:min(11.5vw,19vh);margin-top:6px}#scoreline{margin-top:6px}}
+</style></head>
+<body data-page="neuron" class="studio"><a href="#puzzle" class="studio-skip">Skip to content</a>
+    <header class="studio-head" id="masthead"><a href="index.html" class="studio-name"><span>Sabbir Ahmed<small>PhD student · UT Dallas</small></span></a><nav aria-label="Main"><a href="index.html">Home</a><a href="profile.html">About</a><a href="lab.html" aria-current="page">Research</a><a href="papers.html">Publications</a><a href="experience.html">Experience</a></nav></header><main class="shell" id="puzzle">
+    <div class="task">
+      <h1>Adjust one neuron</h1>
+      <p>Change the middle neuron’s two weights and bias. Can you match all four target scores with the same settings?</p>
+    </div>
+
+    <figure class="circuit" aria-labelledby="circuit-label">
+      <figcaption id="circuit-label">
+        <span>One layer · three neurons</span>
+        <span>Illustrative simulation</span>
+      </figcaption>
+      <svg id="network" role="img" aria-labelledby="network-title network-description" viewBox="0 0 600 424">
+        <title id="network-title">How three neurons score a token</title>
+        <desc id="network-description">The token ink supplies two inputs to three independent neurons. The output adds the left and middle activations, then subtracts the right activation.</desc>
+        <defs>
+          <marker id="tip" markerWidth="8" markerHeight="8" refX="6.7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M0 0 8 4 0 8 2 4Z" fill="#434f63"/>
+          </marker>
+          <pattern id="points" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+            <circle cx="3" cy="3" r="1.1" fill="#674e50"/>
+          </pattern>
+        </defs>
+        <g class="wires">
+          <g data-route="0">
+            <path d="M260 382 C251 362 230 355 207 349"/>
+            <path d="M340 382 C349 362 370 355 393 349"/>
+          </g>
+          <g data-route="1">
+            <path d="M160 308 Q96 282 96 232"/>
+            <path d="M440 308 Q504 282 504 232"/>
+            <path class="own" id="wire-a" d="M212 308 Q248 288 275 242"/>
+            <path class="own" id="wire-b" d="M388 308 Q352 288 325 242"/>
+          </g>
+          <g data-route="2">
+            <path d="M96 145 C96 81 156 49 206 49"/>
+            <path class="own" d="M300 132 V86"/>
+            <path d="M504 145 C504 81 444 49 394 49"/>
+          </g>
+        </g>
+        <g class="wire-label" aria-hidden="true">
+          <text x="95" y="273">x₁ + 1</text><text x="505" y="273">x₂ + 1</text>
+          <text x="209" y="264" id="edge-a">× 0</text>
+          <text x="391" y="264" id="edge-b">× +1</text>
+          <text x="128" y="70">+ L</text><text x="334" y="113">+ H</text><text x="472" y="70">− R</text>
+        </g>
+        <g class="stage" data-stage="0">
+          <text class="token-name" x="300" y="406" id="token-name">“ink”</text>
+          <text class="sub" x="93" y="402">Token</text>
+        </g>
+        <g class="stage input-nodes" data-stage="1">
+          <rect x="126" y="311" width="116" height="38" rx="19"/>
+          <rect x="358" y="311" width="116" height="38" rx="19"/>
+          <text id="feature-a" x="184" y="337">x₁ = +1</text>
+          <text id="feature-b" x="416" y="337">x₂ = +1</text>
+        </g>
+        <g class="stage" data-stage="2">
+          <g class="peer" transform="translate(96 188)">
+            <circle r="39"/>
+            <text y="-7">Left</text><text id="left-value" class="large" y="21">+2</text>
+          </g>
+          <g class="peer" transform="translate(504 188)">
+            <circle r="39"/>
+            <text y="-7">Right</text><text id="right-value" class="large" y="21">+2</text>
+          </g>
+          <g class="player" transform="translate(300 188)">
+            <circle r="57" class="halo"/>
+            <circle r="52" fill="url(#points)" stroke="none"/>
+            <circle r="45" class="center"/>
+            <text y="-9">You</text><text class="large" id="middle-value" y="22">+2</text>
+          </g>
+          <path d="M359 189h24" class="callout"/>
+          <text x="389" y="195" class="bias-label" id="bias-value">b = +1</text>
+        </g>
+        <g class="stage" data-stage="3">
+          <rect class="scorebox" x="210" y="14" width="180" height="68" rx="3"/>
+          <text class="scorelabel" x="300" y="37">Score</text>
+          <text class="large" id="score" x="300" y="68">+2</text>
+        </g>
+        <g id="signals" aria-hidden="true"></g>
+      </svg>
+      <div class="readout">
+        <span id="sum">2 + 2 − 2 = +2</span>
+        <span id="baseline">Start +2 · Target +1</span>
+      </div>
+      <div class="transport" role="group" aria-label="Follow one token through the layer">
+        <button id="back" aria-label="Previous step">←</button>
+        <button id="play">Play signal</button>
+        <button id="step" aria-label="Next step">→</button>
+        <button id="replay">Replay</button>
+      </div>
+      <p id="explanation" aria-live="polite">Start at the word below. Follow the arrows up to the score.</p>
+    </figure>
+
+    <div id="playground">
+      <noscript>Enable JavaScript to adjust the weights. The figure shows the starting score for “ink”.</noscript>
+      <fieldset class="parameters">
+        <legend>Your neuron <span id="active-score"></span></legend>
+        <div class="adjust">
+          <label for="w1">Weight 1</label>
+          <button data-for="w1" data-by="-1" aria-label="Decrease weight 1">−</button>
+          <input id="w1" type="range" min="-2" max="2" value="0" step="1">
+          <button data-for="w1" data-by="1" aria-label="Increase weight 1">+</button>
+          <span id="w1-value">0</span>
+        </div>
+        <div class="adjust">
+          <label for="w2">Weight 2</label>
+          <button data-for="w2" data-by="-1" aria-label="Decrease weight 2">−</button>
+          <input id="w2" type="range" min="-2" max="2" value="1" step="1">
+          <button data-for="w2" data-by="1" aria-label="Increase weight 2">+</button>
+          <span id="w2-value">+1</span>
+        </div>
+        <div class="adjust">
+          <label for="bias">Bias</label>
+          <button data-for="bias" data-by="-1" aria-label="Decrease bias">−</button>
+          <input id="bias" type="range" min="-2" max="2" value="1" step="1">
+          <button data-for="bias" data-by="1" aria-label="Increase bias">+</button>
+          <span id="bias-number">+1</span>
+        </div>
+        <p class="formula" id="formula">ReLU(0 × 1 + 1 × 1 + 1) = 2</p>
+      </fieldset>
+      <div class="row goals">
+        <h3>Choose a token</h3>
+        <strong id="progress">0 of 4 matched</strong>
+      </div>
+      <div class="ledger" role="group" aria-label="Select the word shown in the diagram">
+        <div aria-hidden="true"><span>Word</span><span>Start</span><b>Now</b><span>Target</span></div>
+        <button data-token="0" aria-pressed="true"><span>ink</span><span>+2</span><b>+2</b><span>+1</span></button>
+        <button data-token="1" aria-pressed="false"><span>on</span><span>0</span><b>0</b><span>−2</span></button>
+        <button data-token="2" aria-pressed="false"><span>white</span><span>+2</span><b>+2</b><span>+5</span></button>
+        <button data-token="3" aria-pressed="false"><span>paper</span><span>0</span><b>0</b><span>+1</span></button>
+      </div>
+      <p id="feedback" role="status"></p>
+      <div class="row actions">
+        <button id="hint" aria-expanded="false" aria-controls="tip-text">Get a hint</button>
+        <button id="undo" disabled>Undo</button>
+        <button id="reset">Reset</button>
+      </div>
+      <p id="tip-text" role="status" hidden></p>
+    </div>
+
+    <section class="notes" aria-label="About this game">
+      <details>
+        <summary>How does a word get a score?</summary>
+        <p>For this game, each word is one token. I assigned each token two numbers, x₁ and x₂. These inputs and targets are made up. Scores can be negative and do not represent probabilities.</p>
+        <p>All three neurons work in parallel. The left neuron uses only x₁, and the right uses only x₂. Your neuron multiplies each input by a weight, adds the two products and adds the bias. ReLU keeps positive values and turns negative ones into zero.</p>
+        <dl>
+          <div><dt>Left</dt><dd>L = ReLU(x₁ + 1)</dd></div>
+          <div><dt>You</dt><dd>H = ReLU(w₁ × x₁ + w₂ × x₂ + b)</dd></div>
+          <div><dt>Right</dt><dd>R = ReLU(x₂ + 1)</dd></div>
+          <div><dt>Score</dt><dd>L + H − R</dd></div>
+        </dl>
+        <p>The scoring rule subtracts the right neuron’s contribution. Changing your weights affects all four words, but the other neurons keep their settings. In a real model, training adjusts many weights at once.</p>
+      </details>
+      <details>
+        <summary>What does this have to do with my research?</summary>
+        <p>In a mixture-of-experts model, each expert is a small network. Switching off a whole expert removes contributions that can pull a token’s score in opposite directions.</p>
+        <p>We compared switching off entire experts with switching off a few neurons chosen for their contribution to a particular token. Across four model variants, the second change reduced the token’s probability more. This game illustrates how contributions combine. It does not reproduce that experiment.</p>
+        <a href="interventions.html">Compare the two edits →</a> &nbsp; <a href="https://neurips.cc/virtual/2026/166012">Read the InterpScience workshop abstract ↗</a>
+      </details>
+    </section>
+  </main><footer class="studio-footer"><a href="index.html">← Decoder walkthrough</a><a href="lab.html">Research index</a><a href="#masthead">Back to top ↑</a></footer>
+<script>(() => {
+  'use strict'
+  const find = id => document.getElementById(id)
+  const all = selector => Array.from(document.querySelectorAll(selector))
+  const inputs = ['w1', 'w2', 'bias'].map(find)
+  const choices = all('[data-token]')
+  const controls = all('[data-for]')
+  const tokens = [
+    { word: 'ink', x: 1, y: 1, target: 1 },
+    { word: 'on', x: -1, y: 1, target: -2 },
+    { word: 'white', x: 1, y: -1, target: 5 },
+    { word: 'paper', x: -1, y: -1, target: 1 },
+  ]
+  const relu = z => Math.max(0, z)
+  const sign = n => n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0'
+  const operand = n => n < 0 ? '(' + sign(n) + ')' : String(n)
+  const addend = n => (n < 0 ? ' − ' : ' + ') + Math.abs(n)
+  function forward({ x, y }, [a, b, bias]) {
+    const left = relu(x + 1)
+    const right = relu(y + 1)
+    const z = a * x + b * y + bias
+    const middle = relu(z)
+    return { left, middle, right, z, score: left + middle - right }
+  }
+
+  const initial = inputs.map(el => Number(el.defaultValue))
+  const baseline = tokens.map(token => forward(token, initial).score)
+  const history = []
+  let weights = [...initial]
+  let selected = 0
+  let hintLevel = 0
+
+  // The four stages describe one forward pass. They never change a weight.
+  const network = find('network')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const duration = 1650
+  const stages = all('[data-stage]')
+  const routes = all('[data-route]').map(group => Array.from(group.children).map(path => {
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+    dot.setAttribute('r', '5')
+    dot.setAttribute('visibility', 'hidden')
+    find('signals').append(dot)
+    return { path, dot, length: path.getTotalLength() }
+  }))
+  let elapsed = 0
+  let playing = false
+  let frame = 0
+  let lastStage = -1
+  let origin = 0
+
+  function steps() {
+    const token = tokens[selected]
+    const { left, middle, right, z, score } = forward(token, weights)
+    return [
+      'The word “' + token.word + '” is one token. Follow the arrows upward.',
+      'Its two inputs are ' + sign(token.x) + ' and ' + sign(token.y) + '. Your neuron uses both.',
+      'All three neurons work in parallel. Your sum is ' + sign(z) + '. '
+        + (z < 0 ? 'ReLU clips it to zero.' : 'ReLU keeps it at ' + sign(middle) + '.'),
+      'Add left and middle, then subtract right. ' + left + ' + ' + middle + ' − ' + right + ' = ' + sign(score) + '.',
+    ]
+  }
+
+  function draw() {
+    const stage = Math.min(3, Math.floor(elapsed / duration))
+    if (stage !== lastStage) {
+      lastStage = stage
+      stages.forEach((node, i) => node.classList.toggle('current', i === stage))
+      find('explanation').textContent = (stage + 1) + ' / 4   ' + steps()[stage]
+      find('back').setAttribute('aria-disabled', String(elapsed === 0))
+      find('step').setAttribute('aria-disabled', String(stage === 3))
+    }
+    const fraction = (elapsed / duration) - stage
+    routes.forEach((paths, i) => {
+      const active = stage === i && !reduced.matches && fraction > 0 && fraction < 1
+      for (const { path, dot, length } of paths) {
+        if (!active) {
+          dot.setAttribute('visibility', 'hidden')
+          continue
+        }
+        const point = path.getPointAtLength(length * fraction)
+        dot.setAttribute('visibility', 'visible')
+        dot.setAttribute('cx', point.x)
+        dot.setAttribute('cy', point.y)
+      }
+    })
+  }
+
+  function pause() {
+    cancelAnimationFrame(frame)
+    playing = false
+    find('play').textContent = elapsed > 0 && elapsed < 3 * duration ? 'Resume' : 'Play signal'
+  }
+
+  function tick(now) {
+    elapsed = Math.min(duration * 3, Math.max(0, now - origin))
+    draw()
+    if (elapsed === 3 * duration) pause()
+    else frame = requestAnimationFrame(tick)
+  }
+
+  function play(restart = false) {
+    pause()
+    if (restart || elapsed === duration * 3) elapsed = 0
+    playing = true
+    origin = performance.now() - elapsed
+    find('play').textContent = 'Pause'
+    lastStage = -1
+    draw()
+    frame = requestAnimationFrame(tick)
+  }
+
+  function seek(step) {
+    elapsed = Math.max(0, Math.min(3, step)) * duration
+    pause()
+    lastStage = -1
+    draw()
+  }
+
+  find('play').onclick = () => playing ? pause() : play()
+  find('replay').onclick = () => play(true)
+  find('step').onclick = () => seek(Math.floor(elapsed / duration) + 1)
+  find('back').onclick = () => seek(Math.floor(elapsed / duration) - 1)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
+  reduced.addEventListener('change', () => seek(Math.floor(elapsed / duration)))
+
+  function render() {
+    const [w1, w2, bias] = weights
+    const current = tokens[selected]
+    const results = tokens.map(token => forward(token, weights))
+    const { left, middle, right, z, score } = results[selected]
+    const matched = results.filter((result, i) => result.score === tokens[i].target).length
+    const won = matched === tokens.length
+
+    inputs.forEach((input, i) => {
+      input.value = weights[i]
+      find(['w1-value', 'w2-value', 'bias-number'][i]).textContent = sign(weights[i])
+      input.setAttribute('aria-valuetext', sign(weights[i]))
+    })
+    controls.forEach(button => {
+      const value = find(button.dataset.for).valueAsNumber
+      button.setAttribute('aria-disabled', String(value === 2 * Number(button.dataset.by)))
+    })
+    choices.forEach((button, i) => {
+      const { word, target } = tokens[i]
+      const now = results[i].score
+      button.children[0].textContent = word
+      button.children[1].textContent = sign(baseline[i])
+      button.children[2].textContent = sign(now)
+      button.children[3].textContent = sign(target)
+      button.setAttribute('aria-pressed', String(i === selected))
+      button.classList.toggle('matched', now === target)
+      // The visible word is the control name. Announce the column separately
+      // so speech input can address a token by its stable, visible label.
+      Array.from(button.children).slice(1).forEach(cell => cell.setAttribute('aria-hidden', 'true'))
+      button.setAttribute('aria-description', 'Starting score ' + sign(baseline[i])
+        + ', now ' + sign(now) + ', target ' + sign(target) + (now === target ? ', matched' : ''))
+    })
+    find('network-description').textContent = '“' + current.word + '” supplies ' + sign(current.x)
+      + ' and ' + sign(current.y) + '. Left produces ' + left + ', your neuron ' + middle
+      + ' and right ' + right + '. The combined score is ' + sign(score) + '.'
+    find('token-name').textContent = '“' + current.word + '”'
+    find('feature-a').textContent = 'x₁ = ' + sign(current.x)
+    find('feature-b').textContent = 'x₂ = ' + sign(current.y)
+    find('edge-a').textContent = '× ' + sign(w1)
+    find('edge-b').textContent = '× ' + sign(w2)
+    find('bias-value').textContent = 'b = ' + sign(bias)
+    find('left-value').textContent = sign(left)
+    find('right-value').textContent = sign(right)
+    find('middle-value').textContent = sign(middle)
+    find('score').textContent = sign(score)
+    find('sum').textContent = left + ' + ' + middle + ' − ' + right + ' = ' + sign(score)
+    find('baseline').textContent = 'Start ' + sign(baseline[selected]) + ' · Target ' + sign(current.target)
+    find('active-score').textContent = '“' + current.word + '” ' + sign(score) + ' · Target ' + sign(current.target)
+    find('formula').textContent = 'ReLU(' + operand(w1) + ' × ' + operand(current.x)
+      + addend(w2) + ' × ' + operand(current.y) + addend(bias) + ') = ' + middle
+    find('progress').textContent = matched + ' of 4 matched'
+    network.classList.toggle('hit', score === current.target)
+    find('puzzle').classList.toggle('won', won)
+    const gap = current.target - score
+    const outcome = gap === 0 ? ' and matches its target.' : ', ' + Math.abs(gap)
+      + (gap > 0 ? ' below' : ' above') + ' its target.'
+    find('feedback').textContent = won
+      ? 'All four match. The same weights work for every word. Try changing one to see which scores break.'
+      : '“' + current.word + '” scores ' + sign(score) + outcome
+        + (z < 0 ? ' ReLU turns your sum of ' + sign(z) + ' into zero.' : '')
+    find('undo').disabled = !history.length
+    find('hint').hidden = won
+    if (won) closeHint()
+  }
+
+  function assign(values) {
+    if (values.every((n, i) => n === weights[i])) return
+    history.push(weights)
+    weights = values
+    render()
+    seek(2)
+  }
+  inputs.forEach(input => input.addEventListener('input', () => assign(inputs.map(el => el.valueAsNumber))))
+  controls.forEach(button => {
+    button.onclick = () => {
+      const input = find(button.dataset.for)
+      input.stepUp(Number(button.dataset.by))
+      assign(inputs.map(el => el.valueAsNumber))
+    }
+  })
+  choices.forEach((button, i) => {
+    button.onclick = () => {
+      selected = i
+      render()
+      seek(0)
+    }
+  })
+  find('undo').onclick = () => {
+    if (history.length) weights = history.pop()
+    render()
+    seek(2)
+    if (!history.length) inputs[0].focus({ preventScroll: true })
+  }
+
+  const tips = [
+    'Compare “ink” and “paper”. Their two inputs have opposite signs. Both need your neuron to produce 1.',
+    'Keep the bias at +1. Make the two weights cancel when the inputs have the same sign.',
+    'For “white”, the inputs are +1 and −1. Your neuron needs to contribute 3. Try a positive first weight and a negative second weight.',
+  ]
+  function closeHint() {
+    hintLevel = 0
+    find('tip-text').hidden = true
+    find('hint').textContent = 'Get a hint'
+    find('hint').setAttribute('aria-expanded', 'false')
+  }
+  find('hint').onclick = () => {
+    if (hintLevel === tips.length) return closeHint()
+    find('tip-text').textContent = tips[hintLevel++]
+    find('tip-text').hidden = false
+    find('hint').textContent = hintLevel === tips.length ? 'Hide hints' : 'Next hint'
+    find('hint').setAttribute('aria-expanded', 'true')
+  }
+  find('reset').onclick = () => {
+    weights = [...initial]
+    history.length = 0
+    selected = 0
+    closeHint()
+    render()
+    seek(0)
+  }
+  render()
+  seek(0)
+  document.body.classList.add('ready')
+})()</script></body>
+</html>
