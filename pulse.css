@@ -106,6 +106,17 @@ body.flight #world #view:focus-visible{outline:none}
 @media(min-width:761px) and (min-height:551px){#world:has(~#controls #pick[hidden]) #hint,body.flight #world:has(~#controls #pick[hidden]) #warning{bottom:calc(var(--controls) + 14px)}}
 /* Keys, a mouse drag, or a finger held on one side. No arrows on screen. */
 body.flight #controls #steering{display:none}
+/* The start card on phones. */
+#world #turn{top:auto;bottom:calc(var(--controls) + 10px);gap:12px;font-size:15px}
+#world #turn[hidden]{display:none}
+#turn>div{display:flex;flex-direction:column;gap:8px}
+#world #turn button{margin:0;min-height:50px;padding:0 28px;font-size:16px;font-weight:600}
+#world #turn #upright{background:none;border-color:transparent;min-height:44px;font-size:15px}
+#world #turn #sideways{background:#143c49;border-color:#143c49;color:#fff}
+#world #turn #sideways[hidden]{display:none}
+@media(max-height:550px) and (orientation:landscape){#world #turn{bottom:18px;max-width:none;flex-direction:row;justify-content:center;gap:14px}#turn>div{flex-direction:row}#turn>svg{display:none}#world #turn button{min-height:46px}}
+#controls #tilt[aria-pressed=true]{color:#0d6a62}
+.lost #controls #tilt{visibility:hidden}
 /* Touch. The field is the whole screen and the site header floats over it. In
    flight the header leaves, the page stops scrolling and only buttons take taps. */
 @media(pointer:coarse){
@@ -115,7 +126,7 @@ body.flight #controls #steering{display:none}
  body.flight:not(.fly):not(.prologue):not(.launching) #world>:is(#story:not(.arrived),#zone,#chart,#tally,#streak){translate:0 var(--drop)}
  html:has(body.fly),body.fly{overflow:hidden;overscroll-behavior:none}
  body.fly #masthead{opacity:0;pointer-events:none;transition:opacity .3s}
- body.flight.tripOpen #masthead{opacity:0;pointer-events:none}
+ body.flight:is(.tripOpen,.docked) #masthead{opacity:0;pointer-events:none}
  body.flight #world #courseView{inset:0}
  body.fly #world,body.fly #controls{touch-action:none;user-select:none;-webkit-user-select:none}
  #mapSize{display:none}
