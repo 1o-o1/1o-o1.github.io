@@ -336,3 +336,49 @@ body.studio main, .studio .studio-head, .studio .studio-footer {
  .studio .recent-art{margin-top:4px;width:100%}
  .studio .recent-art figcaption{font-size:14px}
 }
+
+/* Figures from the papers, in their own colours, as wide as the page. */
+.studio .paper-figure{display:block;margin:0;padding:0;max-width:none}
+.studio .paper-figure img{display:block;width:100%;height:auto}
+.studio .paper-figure figcaption{margin:16px 0 0;padding:0;max-width:84ch;font:400 15px/1.5 "Segoe UI",Arial,sans-serif;color:var(--muted);text-align:left}
+.studio .paper-figure figcaption b{font-weight:600;color:var(--ink)}
+.studio .paper-figure .pair{display:grid;grid-template-columns:200fr 182fr;gap:4%;max-width:1040px}
+.studio .recent .figured{row-gap:30px}
+.studio .figured .paper-figure{grid-column:1/-1}
+.studio.article #example{margin:34px 0 0}
+.studio.article #results{margin:0 0 34px}
+.studio.article .step-title{font:470 clamp(26px,2.6vw,37px)/1.12 var(--display);letter-spacing:-.025em;margin:52px 0 18px}
+@media(max-width:760px){.studio .paper-figure .pair{grid-template-columns:minmax(0,1fr);gap:26px}.studio .paper-figure figcaption{font-size:14px}.studio.article #example{margin-top:22px}.studio.article .step-title{margin:38px 0 12px}}
+
+.studio .article-title h1.paper-title{font-size:clamp(30px,3.7vw,52px);line-height:1.08;letter-spacing:-.034em}
+.studio .paper-figure .even{grid-template-columns:1500fr 1010fr;max-width:none;align-items:center}
+.studio .recent .beside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:5%;align-items:center}
+.studio .beside .recent-key{display:block;max-width:none;margin:0 0 14px}
+.studio #redact .paper-figure img{width:min(100%,330px)}
+.studio #medical-language-models .paper-figure img{max-width:980px}
+/* Panels sit side by side on a wide screen and scroll one at a time on a phone. */
+.studio .panels{display:flex;align-items:flex-start}
+.studio .panels img{flex:var(--w) 1 0;width:0;min-width:0;height:auto}
+.studio .fig-key{display:block}
+.studio .fig-key img{max-width:760px;margin:18px auto 0}
+.studio .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6%;margin:0;padding:0;list-style:none}
+.studio .cards li{padding:30px 0 40px;border-top:1px solid var(--line)}
+.studio .cards h3{font:470 clamp(23px,2vw,28px)/1.16 var(--display);letter-spacing:-.022em;margin:0 0 10px;text-wrap:pretty}
+.studio .cards h3 a{color:var(--ink);text-decoration:none}
+.studio .cards h3 a:hover{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px}
+.studio .cards p{font:400 16px/1.55 "Segoe UI",Arial,sans-serif;margin:8px 0;max-width:62ch}
+.studio .cards p a,.studio .paper-figure figcaption a,.studio .cards figcaption a{color:var(--accent);text-decoration:underline}
+.studio .cards .names,.studio .runnerNotes>.names{font-size:14px;color:var(--muted)}
+.studio .cards figure{margin:20px 0 0}
+.studio .cards img{display:block;width:100%;height:auto}
+.studio #bengali img{max-width:390px}
+.studio .cards figcaption{margin:12px 0 0;padding:0;font:400 14px/1.5 "Segoe UI",Arial,sans-serif;color:var(--muted);text-align:left}
+.studio .runnerNotes .paper-figure{margin:28px 0}
+@media(max-width:900px){.studio .recent .beside{display:flex;flex-direction:column;align-items:stretch;gap:20px}.studio .cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .studio .panels{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:8px}
+ .studio .panels img{flex:none;width:calc(var(--w)*.7%);scroll-snap-align:start}
+ .studio .stages img{width:calc(var(--w)*1.12%)}
+ .studio .paper-figure .rail{display:none}
+ .studio .paper-figure .even{grid-template-columns:minmax(0,1fr)}
+}
