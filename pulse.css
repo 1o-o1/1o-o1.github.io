@@ -613,9 +613,11 @@ body #masthead nav a[aria-current]{color:var(--accent)}
 #world #cellbar #jet{text-shadow:none}
 #world #cellbar :is(#sound,#whole) svg{filter:drop-shadow(0 0 2px var(--plate-on))}
 /* Over dark water and grass it is light. */
-body.deep #world #cellbar .reserve,body.deep #world #cellbar :is(#sound,#whole){color:#fff!important;text-shadow:0 0 3px #0a1c2cd9,0 1px 9px #0a1c2ca6}
+body.deep #world #cellbar .reserve,body.deep #world #cellbar :is(#sound,#whole){color:#fff!important}
+body.deep #world #cellbar :is(.energyName,#level,#sound,#whole){text-shadow:0 0 2px #0a1c2c,0 0 3px #0a1c2c,0 0 6px #0a1c2ccc,0 1px 12px #0a1c2ca6}
 body.deep #world #cellbar :is(#sound,#whole) svg{filter:drop-shadow(0 0 2px #0a1c2cd9)}
-body.deep #world #cellbar #fuel{background:#ffffff59}
+body.deep #world #cellbar #fuel{background:#0a1c2c73}
+body.deep #world #cellbar .reserve{filter:drop-shadow(0 0 1.5px #0a1c2cb3)}
 body.deep #world #cellbar:not([data-state=low],[data-state=empty]) #fill{background:#fff}
 body.deep #world #cellbar #fuel::after{background:#0a1c2c}
 body.deep #world #cellbar:is([data-state=low],[data-state=empty]) .reserve{color:#ffc2aa!important}
