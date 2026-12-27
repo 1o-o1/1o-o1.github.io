@@ -218,7 +218,7 @@ body.flight.misted:not(.docked) #world::before{display:none}
 .menuPlay{display:grid;justify-items:center;gap:calc(22*var(--m))}
 .menuPlay p{margin:0}
 .menuPlay strong{display:block;font:400 max(23px,33*var(--m))/1.1 FirstLight,Georgia,serif;letter-spacing:-.035em}
-#menuSay{display:block;text-wrap:balance;margin-top:calc(7*var(--m));font-size:max(12.5px,14*var(--m));font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums}
+.menuLine{display:flex;align-items:center;justify-content:center;gap:0 1em;flex-wrap:wrap;text-wrap:balance;margin-top:calc(7*var(--m));font-size:max(12.5px,14*var(--m));font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums}
 #menu #resume{width:calc(112*var(--m));height:calc(112*var(--m));margin:calc(9*var(--m));border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--deep),var(--accent));box-shadow:0 calc(12*var(--m)) calc(34*var(--m)) var(--shade),0 0 0 calc(9*var(--m)) #ffffffa6}
 #menu #resume svg{width:46%;height:46%}
 #menu #resume:hover{transform:scale(1.05);background:linear-gradient(145deg,var(--deep),var(--accent))}
@@ -255,11 +255,10 @@ body.flight.misted:not(.docked) #world::before{display:none}
  #zen span{display:none}
  #menu #zen button{padding-inline:7px;font-size:12px}
 }
-#speeds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:calc(24*var(--m));background:var(--line)}
-#menu #speeds button{min-height:max(44px,54*var(--m));padding:4px}
+#speeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:calc(24*var(--m));background:var(--line)}
+#menu #speeds button{min-height:max(44px,46*var(--m));padding:4px}
 #menu #speeds button:hover{background:#ffffff8c}
 #menu #speeds button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 2px 10px var(--line)}
-#menu #speeds button[aria-pressed=true] small{color:#d3e2e4}
 /* Switches, and a volume for music and effects. */
 .switches{display:flex;justify-content:center;gap:calc(44*var(--m))}
 #menu :is(.switches,#mix) button{display:inline-flex;align-items:center;justify-content:space-between;gap:calc(13*var(--m));min-height:max(44px,46*var(--m));padding:0 2px;white-space:nowrap}
@@ -401,9 +400,21 @@ body.flight.misted:not(.docked) #world::before{display:none}
 #world #bay .craftTabs{gap:10px}#world #bay :is(button,#cancelFlight){min-height:44px}
 @media(max-width:430px){#world #bay .craftTabs{gap:6px}}
 #bay .craftTabs svg{width:26px;height:26px;margin:-8px 7px -8px -5px;vertical-align:middle}
+@media(max-width:920px){#world #bay .craftTabs button{padding:5px 9px 6px;line-height:1.1}#bay .craftTabs svg{display:block;width:24px;height:24px;margin:0 auto 3px}}
 
 /* Model list. What a lab has not published is blacked out, in the grey of the
    text around it. */
+@media(prefers-reduced-motion:no-preference){.flight .models{display:contents}}
+#menu #readGuide{height:44px;margin:calc(.625em - 22px) 0;padding:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:.22em;border-radius:3px;position:relative}
+
+#guide{margin:auto;padding:0 clamp(18px,4vw,40px) 18px;width:min(760px,94vw);max-height:88svh;overscroll-behavior:contain;box-sizing:border-box;border:none;border-radius:20px;color:var(--ink);background:var(--sheet)}
+#guide::backdrop{background:#173a4840}
+#guide header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:12px 0 8px;background:var(--sheet);z-index:1}
+#guide h2{margin:0;font:clamp(23px,4vw,32px)/1.1 FirstLight,Georgia,serif;letter-spacing:-.035em}
+#guide #closeGuide{width:44px;height:44px;flex:none;color:inherit;font-size:28px;border-radius:50%}
+#guide #notes{width:auto;margin:0;font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+#guide #notes summary{display:none}
+#guide #notes p:first-of-type{margin-top:0}
 #models{max-height:min(88svh,900px);overscroll-behavior:contain}
 #models #closeModels{width:44px;height:44px;margin:-6px -8px -6px 0;padding:0;border-radius:50%;line-height:1}
 #models #closeModels:focus-visible{outline:3px solid #d97c17;outline-offset:-2px}
@@ -487,7 +498,7 @@ body.flight #controls.finished #transport{justify-content:center;gap:14px}
 @media(pointer:fine) and (min-width:1600px) and (min-height:980px){
  body.flight{--ui:1.05;--header:calc(82px*var(--ui));--pad:82px}
  .flight #world{height:calc(100svh - 48px*var(--ui));margin-top:calc(-34px*var(--ui))}
- .flight #masthead,.flight #world :is(#zone,#tally,#streak,#hint,#cellbar,#warning,#model,#openBay,#crash,#recovery,#bayHead,.deck,#spin,.transit,.enter),.flight #controls,.flight #modelsOpen,.flight #notes,.flight #models>*{zoom:var(--ui)}
+ .flight #masthead,.flight #world :is(#zone,#tally,#streak,#hint,#cellbar,#warning,#model,#openBay,#crash,#recovery,#bayHead,.deck,#spin,.transit,.enter),.flight #controls,.flight #guide>*,.flight #models>*{zoom:var(--ui)}
  /* These are measured in page pixels by the map and the opening, so they grow without zoom. */
  .flight #world :is(#chart,#story){--pad:calc(82px*var(--ui))}
  .flight #world #story:not(.arrived){top:calc(73px*var(--ui))}
@@ -534,7 +545,10 @@ body.flight.lite #world #view{filter:none;transition:none}
 @media(pointer:fine){body.flight.hills:not(.fly):not(.docked) #world::before{display:block;background:linear-gradient(180deg,#fff,#ffffffc4 22px,#fff0 78px)}}
 /* Small words, large targets. */
 @media(pointer:coarse){#world #watchPath{min-height:44px}}
-@media(max-height:550px) and (max-width:600px){.flight #bay #spin{bottom:70px}}
+/* Keep rotation clear of Fly when the ship tabs share its row. */
+@media(orientation:landscape) and (max-height:550px) and (max-width:735px){.flight #bay #spin{bottom:calc(4svh + 52px)}}
+@media(min-height:551px) and (min-width:761px) and (max-width:920px){.flight #bay #spin{bottom:calc(7svh + 52px)}}
+@media(orientation:portrait) and (max-height:550px) and (max-width:600px){.flight #bay #spin{bottom:70px}}
 /* Dark words over dark grass. */
 .hills :is(.energyName,#level,#auto,#tilt){text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 8px #fff,0 0 14px #ffffffd0}
 
@@ -591,7 +605,6 @@ body.flight #controls :is(#auto,#tilt,#run):hover{background:var(--plate-on);tex
 #menu #resume{box-shadow:0 calc(12*var(--m)) calc(34*var(--m)) var(--shade),0 0 0 calc(9*var(--m)) #ffffff80}
 #menu .tiles button>:first-child{background:var(--plate-on)}
 #menu #speeds button[aria-pressed=true],#menu #zen button[aria-pressed=true]{background:linear-gradient(145deg,var(--deep),var(--accent));color:#fff}
-#menu #speeds button[aria-pressed=true] small{color:#ffffffd9}
 #menu #zen button{background:var(--plate)}#menu #zen button:hover{background:var(--plate-on)}
 /* Panels and messages. */
 #world #bay #flyNow{background:linear-gradient(145deg,var(--deep),var(--accent));color:#fff}
@@ -665,3 +678,10 @@ body.paused #coach{opacity:0;transition:opacity .15s}
 @media(max-width:760px),(max-height:550px){#coach strong{font-size:34px}#coach small{font-size:15px}#coach ol{top:calc(var(--t) + 74px)}}
 @media(max-height:550px){#coach{--t:86px;--x:20%;--y:77%}}
 @media(orientation:portrait) and (max-width:760px){#coach{--t:max(36%,var(--next) + 52px + var(--map-h));--x:21%;--y:61%;--size:clamp(54px,18vw,72px)}}
+/* Night on the second lake. Words on the sky turn light. Words on a plate, and the open menu, stay as they are. */
+body.night:not(.paused):not(.lost) :is(.studio-name,.studio-name small,#masthead nav a,#model,#openBay,#zone-name,#zone-layer,#widthInfo,#layerName,#pass,#fullRoute,#score,#passage strong,#passage span,#streak){color:#eef3fc!important;text-shadow:0 0 3px #0b1233e0,0 0 12px #0b1233b0!important}
+body.night:not(.paused):not(.lost) #masthead nav a[aria-current]{color:#9fd0ff!important}
+:is(.studio-name,.studio-name small,#masthead nav a,#model,#openBay,#zone-name,#zone-layer,#widthInfo,#layerName,#pass,#fullRoute,#score){transition:color .9s}
+/* The ship page: one line on what the ship is, and no title of a place over it. */
+#bayAbout{max-width:34ch;margin:6px 0 0;font-size:14px;line-height:1.4}#bayAbout:empty{display:none}
+.docked #passage{visibility:hidden}
