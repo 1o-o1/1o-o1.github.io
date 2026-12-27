@@ -400,7 +400,15 @@ body.flight.misted:not(.docked) #world::before{display:none}
 #world #bay .craftTabs{gap:10px}#world #bay :is(button,#cancelFlight){min-height:44px}
 @media(max-width:430px){#world #bay .craftTabs{gap:6px}}
 #bay .craftTabs svg{width:26px;height:26px;margin:-8px 7px -8px -5px;vertical-align:middle}
-@media(max-width:920px){#world #bay .craftTabs button{padding:5px 9px 6px;line-height:1.1}#bay .craftTabs svg{display:block;width:24px;height:24px;margin:0 auto 3px}}
+/* On a touch screen the last button keeps its hover state. No line stays under it. */
+@media(hover:none){button:hover,summary:hover,a:hover{text-decoration:none}}
+#world #bay .craftTabs button{border:1px solid transparent;text-decoration:none}
+#world #bay .craftTabs button[aria-pressed=true]{border-color:#518989;font-weight:600}
+#world #bay{background:radial-gradient(26% 4% at calc(50% + var(--slide,0px)) 73%,rgba(26,64,67,.18),transparent 95%)}
+#bay .deck{pointer-events:none}
+@media(max-width:920px){#world #bay .craftTabs button{flex:1 0 auto;width:50px;height:54px;padding:4px 0 5px;line-height:1.1;border-radius:14px}#bay .craftTabs svg{display:block;width:24px;height:24px;margin:0 auto 3px}}
+@media(max-width:380px){#world #bay .craftTabs button{width:46px}}
+@media(max-width:350px){#world #bay .craftTabs{gap:3px}#world #bay .craftTabs button{width:44px}}
 
 /* Model list. What a lab has not published is blacked out, in the grey of the
    text around it. */
