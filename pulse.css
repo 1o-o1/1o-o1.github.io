@@ -147,17 +147,22 @@ body.flight #controls #steering{display:none}
  #world :is(#chart #fullRoute,#cellbar button),#controls #transport :is(button,select){pointer-events:auto}
  body.fly :is(#mode,#replay){display:none}
 }
+/* While the phone turns or fills the screen: the last picture, uncut and still. */
+body.shifting #view{object-fit:cover}
+body.shifting :is(#world>:not(#view),#controls,#masthead){opacity:0;transition:none}
 /* Out of flight a swipe over the scene scrolls the page. */
 @media(pointer:coarse){body:not(.fly) #world #view{touch-action:pan-y}}
 @media(pointer:coarse) and (orientation:portrait){body.flight{--drop:96px}.fly #world #cellbar #whole{display:none}}
 /* On its side both thumbs rest in the lower corners, so nothing sits there. */
 @media(pointer:coarse) and (orientation:landscape) and (max-height:550px){
+ /* The view fills the glass to its edge. Words and buttons keep clear of a camera or notch. */
+ body.flight,body.flight #controls,.flight #world :is(#chart,#story){--pad:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))}
  .fly #world :is(#sound,#fullRoute){visibility:hidden;pointer-events:none}
  .fly #world #tally{top:12px}
  body.flight.fly #controls{position:fixed;top:42px;left:calc(var(--pad) - 6px);right:auto;bottom:auto;width:auto;height:auto;margin:0;padding:0;display:block;pointer-events:none}
  .fly #controls #transport{justify-content:flex-start;gap:4px}
  .fly #controls #transport button{min-height:44px;padding:0 6px;font-size:13px}
- .fly #controls #where,.fly #controls.manual #pick{display:none}
+ .fly #controls #where,.fly #controls #pick{display:none}
  body.flight.fly #controls #pick{position:fixed;left:var(--pad);right:auto;top:auto;bottom:8px;transform:none}
  .fly #world #cellbar{left:50%;transform:translateX(-50%);bottom:12px;gap:12px}
  .fly #world #cellbar .reserve{width:118px}
@@ -258,7 +263,6 @@ body.flight.misted:not(.docked) #world::before{display:none}
 #zen span{padding-right:8px}
 #zen.multi span{display:none}
 #menu #zen.multi button{padding:3px 1px;flex:1;min-width:0;line-height:1.18}
-#zen.multi button[data-stream]::before{content:attr(data-stream);display:block;font-size:11px;font-variant-numeric:tabular-nums;opacity:.84}
 @media(max-width:385px),(max-height:440px) and (max-width:755px){
  #menu #zen.multi button{font-size:11px;letter-spacing:-.2px}
 }
