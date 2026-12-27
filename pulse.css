@@ -1,17 +1,22 @@
 /* Flight interface. One row above the field, one row below it, nothing over
    the flight path. Loaded last. Uses new ids, so older rules do not apply. */
-body.flight{--controls:74px}
+body.flight:has(#world){
+ --margin:clamp(12px,3vmin,24px);--hud-gap:8px;--bar:52px;--radius:18px;
+ --left:calc(var(--margin) + env(safe-area-inset-left));--right:calc(var(--margin) + env(safe-area-inset-right));
+ --top:calc(var(--margin) + env(safe-area-inset-top));--bottom:calc(var(--margin) + env(safe-area-inset-bottom));
+ --next:calc(var(--top) + 44px + var(--hud-gap));--controls:calc(var(--bottom) + var(--bar))
+}
 body.flight #world #view{mask-image:none;position:relative;z-index:-1}
 body.flight #world::before{background:linear-gradient(180deg,#fff 2%,#ffffffde 13%,#ffffffa6 21%,#fff0 38%,#fff0 83%,#ffffffa8 93%,#fff 100%)}
 body.prologue #world :is(#chart,#cellbar,#hint,#tally,#streak,#zone,#model,#openBay,#meter),body.prologue #controls,body.prologue.dawn #controls{visibility:hidden}
 
 /* Map. Ink on the sky, no panel. */
-#chart{position:absolute;top:52px;right:var(--pad);width:clamp(206px,17.4vw,272px);color:var(--ink);font:600 12px/1.2 'Segoe UI',system-ui,sans-serif;z-index:2}
+#chart{position:absolute;top:var(--next);right:var(--right);width:clamp(206px,17.4vw,272px);color:var(--ink);font:600 12px/1.2 'Segoe UI',system-ui,sans-serif;z-index:2}
 .chartTop{display:flex;align-items:baseline;justify-content:space-between}
 #chart #layerName,#chart #fullRoute{white-space:nowrap}
 #chart #layerName{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.09em;font-variant-numeric:tabular-nums}
 #pass{display:block;margin-top:3px;font-size:11px;font-weight:600;letter-spacing:.02em;color:#b8430f}#pass:empty{display:none}
-#chart #fullRoute{position:static;inset:auto;width:auto;height:auto;background:none;min-height:28px;min-width:0;padding:0;font-size:12px;font-weight:600;color:var(--accent)}
+#chart #fullRoute{position:static;inset:auto;width:auto;height:auto;background:none;min-height:44px;min-width:44px;text-align:right;padding:0;font-size:12px;font-weight:600;color:var(--accent)}
 #fullRoute kbd{font:inherit;font-size:11px;border:1px solid var(--ring);border-radius:4px;padding:0 4px;margin-left:3px}
 .chartField{position:relative;height:clamp(230px,42vh,390px)}
 #fieldMap{display:block;width:100%;height:100%;opacity:0}
@@ -23,12 +28,12 @@ body.prologue #world :is(#chart,#cellbar,#hint,#tally,#streak,#zone,#model,#open
 #chart.wide{width:min(360px,88vw)}
 #chart.wide .chartField{height:min(64vh,580px);background:#fbfdfcf2;border-radius:16px;margin-top:8px}
 /* Score, in the voice of the quote it replaces. */
-#tally{position:absolute;left:var(--pad);top:108px;z-index:2;color:var(--ink);pointer-events:none}
+#tally{position:absolute;left:var(--left);top:calc(var(--next) + 44px + var(--hud-gap));z-index:2;color:var(--ink);pointer-events:none}
 #score{font:400 clamp(30px,2.9vw,46px)/1 FirstLight,Georgia,serif;letter-spacing:-.045em;font-variant-numeric:lining-nums tabular-nums}
 /* The name of the place behind a portal, in the white light on the way in. */
 #passage{position:absolute;inset:0;z-index:3;margin:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;pointer-events:none;color:var(--ink);opacity:0;padding:0 var(--pad)}
 #passage strong{font:400 clamp(34px,4.6vw,68px)/1 FirstLight,Georgia,serif;letter-spacing:-.035em}#passage span{font-size:15px;color:var(--soft);max-width:34ch}
-#streak{position:absolute;left:50%;top:25.5%;transform:translateX(-50%);z-index:2;pointer-events:none;color:var(--ink);font:400 clamp(19px,1.9vw,29px)/1.1 FirstLight,Georgia,serif;letter-spacing:-.03em;white-space:nowrap;text-shadow:0 0 14px #fffc}
+#streak{--heat:0;transform-origin:50% 50%;position:absolute;left:50%;top:25.5%;transform:translateX(-50%);z-index:2;pointer-events:none;color:var(--ink);font:400 clamp(19px,1.9vw,29px)/1.1 FirstLight,Georgia,serif;letter-spacing:-.03em;white-space:nowrap;text-shadow:0 0 14px #fffc}
 /* The sentence hangs in the sky while the ship launches, then passes overhead. */
 body.launching:not(.paused,.docked,.tripOpen,.lost) #world #story,body.launching.flight:not(.paused,.docked,.tripOpen,.lost) #world #story:not(.arrived){visibility:visible;z-index:6}
 .launching #world :is(#model,#openBay,#zone,#tally,#streak,#chart,#cellbar,#hint,#meter),.launching #controls{opacity:0}
@@ -40,14 +45,13 @@ body.launching :is(#controls,#cellbar,#chart,#story) :is(button,select){pointer-
 .flight.aloft.settled #world #story:not(.arrived) #sentence{display:none}
 
 /* Bottom row */
-body.flight #controls{background:none;margin-top:calc(0px - var(--controls));height:var(--controls);padding:0 var(--pad)}
+body.flight #controls{display:flex;justify-content:flex-end;gap:0;margin-top:calc(0px - var(--controls));height:var(--controls);padding:0 var(--right) var(--bottom) var(--left)}
 body.flight #controls #where{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-body.flight #controls #pilot{grid-column:2}
-body.flight #controls #transport{grid-column:3;color:var(--ink)}
+body.flight #controls #transport{gap:var(--hud-gap);color:var(--ink)}
 #mode{min-width:92px;padding:0 6px;font-weight:600;font-size:14px;color:var(--ink)}
 .flight #world #meter{display:none}
-#cellbar{position:absolute;left:var(--pad);bottom:15px;display:flex;align-items:center;gap:12px;font:600 13px/1.2 'Segoe UI',system-ui,sans-serif;color:var(--ink);z-index:2}
-#cellbar .reserve{width:clamp(120px,13vw,190px)}
+#cellbar{position:absolute;left:var(--left);bottom:var(--bottom);width:min(29vw,360px);height:var(--bar);display:flex;align-items:center;gap:var(--hud-gap);font:600 13px/1.2 'Segoe UI',system-ui,sans-serif;color:var(--ink);z-index:2}
+#cellbar .reserve{flex:1}
 #cellbar #level{float:right;font-variant-numeric:tabular-nums}
 #cellbar #fuel{position:relative;height:7px;margin-top:6px;border-radius:4px;background:var(--line);overflow:hidden}
 /* Above this mark the energy can go into boost and jumps. */
@@ -55,7 +59,7 @@ body.flight #controls #transport{grid-column:3;color:var(--ink)}
 #cellbar #fill{height:100%;background:var(--accent);transform-origin:left;border-radius:4px}
 #cellbar[data-state=low] #fill{background:#c2410f}
 #cellbar[data-state=low] #level{color:#a6330a}
-#cellbar #jet{min-width:84px;min-height:44px;border-radius:22px;background:var(--ink);color:#fff;font-size:14px;font-weight:650}
+#cellbar #jet{min-width:84px;min-height:44px;padding:0 8px;border-radius:14px;background:var(--ink);color:#fff;font-size:14px;font-weight:650}
 #cellbar #jet:disabled{background:var(--line);color:var(--soft)}
 #cellbar[data-state=surge] #jet{background:#c2410f;color:#fff}
 #cellbar #sound{width:44px;min-width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}
@@ -63,10 +67,18 @@ body.flight #controls #transport{grid-column:3;color:var(--ink)}
 #cellbar #whole{width:44px;min-width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink)}#cellbar #whole[hidden]{display:none}
 :root:not(:fullscreen) #whole .shrink,:fullscreen #whole .grow{display:none}
 #sound[aria-pressed=true] .silent,#sound[aria-pressed=false] .waves{display:none}
-#hint{position:absolute;left:50%;bottom:calc(var(--controls) + 104px);transform:translateX(-50%);max-width:92%;width:max-content;padding:8px 15px;border-radius:19px;background:#ffffffeb;color:var(--ink);font:600 14px/1.35 'Segoe UI',system-ui,sans-serif;text-align:center;pointer-events:none;z-index:2}
-body.flight #world #warning{bottom:calc(var(--controls) + 104px);background:#a6330a;color:#fff;border-radius:19px;font-weight:600;padding:8px 15px;z-index:3}
+#hint{position:absolute;left:50%;bottom:calc(var(--controls) + var(--hud-gap));transform:translateX(-50%);max-width:92%;width:max-content;padding:8px 15px;border-radius:19px;background:#ffffffeb;color:var(--ink);font:600 14px/1.35 'Segoe UI',system-ui,sans-serif;text-align:center;pointer-events:none;z-index:2}
+body.flight #world #warning{bottom:calc(var(--controls) + var(--hud-gap));background:#a6330a;color:#fff;border-radius:19px;font-weight:600;padding:8px 15px;z-index:3}
 #world:has(#warning:not([hidden])) #hint{visibility:hidden}
-body.flight #controls #pick{bottom:calc(100% - 8px)}
+body.flight #controls #pick{inset:auto var(--right) var(--bottom) var(--left);margin:auto;transform:none;width:34vw;max-width:480px;padding:4px;border:0;border-radius:var(--radius)}
+#controls #deadline{position:absolute;inset:auto 14px 1px;margin:0}
+#controls #branch{flex:1;flex-wrap:wrap}
+body.flight #controls #branch button{flex:1 0 44px;min-width:44px;padding-inline:2px}
+body.flight #controls #bypassPick{min-width:24%;padding-inline:4px}
+body.flight #controls #pick button{min-height:44px;border-radius:14px}
+/* Six ways fit in one row on every phone. */
+body.flight #controls #pick:has(#branch button:nth-of-type(5):not([hidden])) #branch button{min-width:35px;flex-basis:35px;font-size:13px}
+body.flight #controls #pick:has(#branch button:nth-of-type(5):not([hidden])) #bypassPick{min-width:64px;flex-basis:64px}
 body.flight #controls #pick #prompt{display:none}
 .docked #world :is(#chart,#cellbar,#hint,#zone,#tally,#streak),.lost #world :is(#hint,#cellbar){visibility:hidden}
 .lost #world #chart{opacity:.7}
@@ -74,44 +86,47 @@ body.flight #controls #pick #prompt{display:none}
 
 #world:has(#chart.wide) :is(#hint,#warning){visibility:hidden}
 @media(max-width:760px),(max-height:550px){#world:has(#chart.wide) :is(#story,#zone,#cellbar){visibility:hidden}body:has(#chart.wide) #controls #pilot{visibility:hidden}}
-@media(max-width:1050px){#chart{width:196px;top:46px}}
-@media(max-width:760px){
- body.flight{--controls:118px;--pad:18px}
- #world #zone-layer{white-space:nowrap;font-size:11px}#world #zone #widthInfo{font-size:13px;line-height:1.3}
+body.flight #world #zone{top:var(--next)}
+body.flight #world #story :is(#model,#openBay){min-height:44px}
+@media(max-width:1050px){#chart{width:196px}#cellbar{font-size:12px}}
+@media(max-width:860px),(max-height:550px){
+ body.flight.aloft:not(.paused,.lost) #masthead :is(h1,nav){display:none}
+ #chart #layerName,#chart #fullRoute{font-size:11px;letter-spacing:.02em}
+ #fullRoute kbd{display:none}
+ body.flight{--map-w:136px;--map-h:clamp(120px,21svh,176px)}
+ #chart{width:var(--map-w)}.chartField{height:var(--map-h)}
+ #tally{top:var(--top);line-height:44px}
  #world #returnFlight{padding:0 13px}
- #chart{width:136px;top:38px}
- #chart #fullRoute{font-size:11px;min-height:26px}#fullRoute kbd{display:none}
- #chart #layerName{font-size:11px;letter-spacing:.02em}
- .chartField{height:176px}
- #tally{top:62px}
- #cellbar{bottom:calc(var(--controls) + 2px);left:var(--pad);right:var(--pad);gap:8px}
- #cellbar .reserve{width:112px}#cellbar #sound{margin-left:auto}#cellbar{gap:14px}
- #hint{bottom:calc(var(--controls) + 128px);font-size:13px}
- body.flight #controls{grid-template-columns:1fr;align-content:end;gap:2px;padding-bottom:13px}
- body.flight #controls #pilot,body.flight #controls #transport{grid-column:1}
- body.flight #controls #transport{justify-content:space-between}
- body.flight #controls #pick{bottom:calc(100% + 60px)}
- body.flight #world #warning{top:auto;left:50%;right:auto;transform:translateX(-50%);max-width:92%;width:max-content;font-size:13px;bottom:calc(var(--controls) + 128px)}
+ #hint,body.flight #world #warning{inset:max(45%,var(--next) + 44px + var(--map-h) + var(--hud-gap)) auto auto 50%;transform:translateX(-50%);max-width:92%;width:max-content;font-size:13px}
+}
+@media(orientation:portrait),(max-width:860px) and (min-height:551px){
+ body.flight #controls:not(.finished) #transport{width:100%}
+ body.flight #controls:not(.finished) #transport button{flex:1;padding-inline:4px}
+ #cellbar{bottom:calc(var(--bottom) + var(--bar) + var(--hud-gap));right:var(--right);width:auto}
+ #world #cellbar #whole{display:none}
+ body.flight #controls #pick{bottom:calc(var(--bottom) + 2 * (var(--bar) + var(--hud-gap)));width:auto;max-width:none}
+}
+@media(max-width:860px) and (min-height:551px),(orientation:portrait) and (max-width:860px){
+ body.flight #world #zone{left:var(--left);transform:none;align-items:start;text-align:left;max-width:calc(100% - var(--left) - var(--right) - var(--map-w) - var(--hud-gap))}
+ #world #zone #widthInfo{font-size:13px;line-height:1.3}
 }
 @media(max-height:550px) and (orientation:landscape){
- body.flight{--controls:52px}
- #chart{top:12px;width:clamp(150px,21vw,196px)}
- .chartField{height:min(58vh,216px)}
- #tally{top:46px}#score{font-size:26px}#streak{top:26%}
- #cellbar{bottom:8px;gap:9px;font-size:12px;right:auto}#cellbar .reserve{width:92px}
- #cellbar #jet{min-width:70px;min-height:44px;font-size:13px}#cellbar #sound{width:44px;min-width:44px;height:44px;margin:0}
- body.flight #controls{grid-template-columns:1fr auto 1fr;align-content:center;padding-bottom:0}
- body.flight #controls #pilot{grid-column:2}body.flight #controls #transport{grid-column:3;justify-content:flex-end}
- #mode{min-width:74px;font-size:13px}#world #zone-layer{font-size:11px}
- body.flight #controls #pick{bottom:calc(100% + 4px);left:50%;top:auto;transform:translateX(-50%)}
- #hint,body.flight #world #warning{inset:auto auto calc(var(--controls) + 62px) 50%;transform:translateX(-50%);width:max-content;max-width:70%;font-size:12px;padding:5px 12px}
- #fullRoute kbd{display:none}#chart #layerName,#chart #fullRoute{font-size:11px}
+ body.flight{--energy:clamp(244px,34vw,300px)}
+ #score{font-size:26px}
+ body.flight #world #zone{top:var(--top);max-width:36%;text-align:center}
+ #world #zone #widthInfo,.fly #world #cellbar #sound,:fullscreen .fly #world #cellbar #whole{display:none}
+ .chartField{height:min(39svh,176px,100svh - var(--next) - 44px - var(--bottom) - var(--bar) - var(--hud-gap))}
+ body.flight #controls:not(.finished) #transport{position:absolute;left:var(--left);bottom:calc(100svh - var(--next) - var(--bar))}
+ body.flight #controls #transport button{padding-inline:10px}
+ #cellbar{left:auto;right:var(--right);width:var(--energy)}
+ #cellbar #jet{min-width:70px;font-size:13px}
+ body.flight #controls #pick{right:calc(var(--right) + var(--energy) + var(--hud-gap));width:auto;max-width:none}
+ #hint,body.flight #world #warning{top:34%;max-width:40%;font-size:12px;padding:5px 12px}
+ body.fly #world:has(#hint:not([hidden])) #streak{visibility:hidden}
 }
 @media(prefers-reduced-motion:reduce){#chart *{transition:none}}
 /* The canvas holds focus for the whole flight. Its ring would frame the game. */
 body.flight #world #view:focus-visible{outline:none}
-/* With no fork open, messages drop clear of the ship. */
-@media(min-width:761px) and (min-height:551px){#world:has(~#controls #pick[hidden]) #hint,body.flight #world:has(~#controls #pick[hidden]) #warning{bottom:calc(var(--controls) + 14px)}}
 /* Keys, a mouse drag, or a finger held on one side. No arrows on screen. */
 body.flight #controls #steering{display:none}
 /* The start card on phones. */
@@ -131,10 +146,7 @@ body.flight #controls #steering{display:none}
 /* Touch. The field is the whole screen and the site header floats over it. In
    flight the header leaves, the page stops scrolling and only buttons take taps. */
 @media(pointer:coarse){
- body.flight{--drop:46px}
- body.flight #masthead,body.studio #masthead{position:absolute;top:0;left:0;right:0;z-index:5;margin:0 auto}
- body.flight #world{height:100svh;min-height:0;max-height:none;margin-top:0}
- body.flight:not(.fly):not(.prologue):not(.launching) #world>:is(#story:not(.arrived),#zone,#chart,#tally,#streak){translate:0 var(--drop)}
+ body.studio #masthead{position:absolute;top:0;left:0;right:0;z-index:5;margin:0 auto}
  html:has(body.fly),body.fly{overflow:hidden;overscroll-behavior:none}
  #masthead :is(h1,nav){transition:opacity .3s}
  body.fly #masthead,.fly #masthead :is(a,h1,nav){pointer-events:none}
@@ -152,38 +164,9 @@ body.shifting #view{object-fit:cover}
 body.shifting :is(#world>:not(#view),#controls,#masthead){opacity:0;transition:none}
 /* Out of flight a swipe over the scene scrolls the page. */
 @media(pointer:coarse){body:not(.fly) #world #view{touch-action:pan-y}}
-@media(pointer:coarse) and (orientation:portrait){body.flight{--drop:96px}.fly #world #cellbar #whole{display:none}}
-/* On its side both thumbs rest in the lower corners, so nothing sits there. */
-@media(pointer:coarse) and (orientation:landscape) and (max-height:550px){
- /* The view fills the glass to its edge. Words and buttons keep clear of a camera or notch. */
- body.flight,body.flight #controls,.flight #world :is(#chart,#story){--pad:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))}
- .fly #world :is(#sound,#fullRoute){visibility:hidden;pointer-events:none}
- .fly #world #tally{top:12px}
- body.flight.fly #controls{position:fixed;top:42px;left:calc(var(--pad) - 6px);right:auto;bottom:auto;width:auto;height:auto;margin:0;padding:0;display:block;pointer-events:none}
- .fly #controls #transport{justify-content:flex-start;gap:4px}
- .fly #controls #transport button{min-height:44px;padding:0 6px;font-size:13px}
- .fly #controls #where,.fly #controls #pick{display:none}
- body.flight.fly #controls #pick{position:fixed;left:var(--pad);right:auto;top:auto;bottom:8px;transform:none}
- .fly #world #cellbar{left:50%;transform:translateX(-50%);bottom:12px;gap:12px}
- .fly #world #cellbar .reserve{width:118px}
- .fly #world #cellbar #sound,:fullscreen .fly #world #cellbar #whole{display:none}
- .fly #world #chart{top:7px;width:146px}
- .fly .chartField{height:min(47svh,176px)}
- .fly #world #zone{top:14px}
- #world #zone #widthInfo{display:none}
- .fly #world #streak{top:25%;font-size:18px}
- .fly #world #hint,body.flight.fly #world #warning{top:34%;bottom:auto}
- body.fly #world:has(#hint:not([hidden])) #streak{visibility:hidden}
-}
 @media(max-width:600px){#world:has(#chart.wide) #tally{opacity:0}}
-/* On an upright phone the ship flies at half height. Words and choices stay clear of it. */
-@media(orientation:portrait) and (max-width:760px){
- #hint,body.flight #world #warning{top:45%;bottom:auto}
-}
-@media(orientation:portrait) and (max-width:760px) and (max-height:760px){body.flight #controls #pick{bottom:calc(100% - 59px)}}
 @media(orientation:portrait) and (max-width:700px) and (max-height:600px){#world:has(#streak:not(:empty)) #widthInfo{visibility:hidden}}
-@media(max-height:550px) and (orientation:landscape) and (max-width:785px){body.flight.fly #controls #pick{bottom:66px}}
-@media(orientation:portrait) and (max-width:700px){#streak{left:var(--pad);transform:none;top:37.5%;font-size:19px;white-space:normal;max-width:58vw}}
+@media(orientation:portrait) and (max-width:860px){#streak{left:var(--left);transform:none;top:37.5%;font-size:19px;white-space:normal;max-width:calc(100% - var(--left) - var(--right) - var(--map-w) - var(--hud-gap))}}
 body.flight.misted:not(.docked) #world::before{display:none}
 /* Crash screen. Three ways on, all of one shape. The menu holds the rest. */
 #world #outage #recovery{gap:12px}
@@ -199,7 +182,6 @@ body.flight.misted:not(.docked) #world::before{display:none}
 @media(max-height:550px) and (orientation:landscape){#world #outage #why{font-size:11px}#world #outage #crash{top:calc(50% - 6px)}#world #outage #recovery{bottom:14px}#world #outage #recovery button{min-height:46px;font-size:15px}}
 /* On a phone the message has the screen to itself. */
 @media(pointer:coarse),(max-width:760px),(max-height:550px){.lost #world :is(#chart,#tally){visibility:hidden}}
-@media(max-height:550px) and (orientation:landscape) and (pointer:fine){#world:has(~#controls #pick[hidden]) #hint,body.flight #world:has(~#controls #pick[hidden]) #warning{bottom:calc(var(--controls) + 8px)}}
 
 /* Enter the flight. */
 .flight #world #launch .enter{top:70%;display:inline-flex;align-items:center;gap:13px;padding:15px 32px 15px 24px;border-radius:40px;background:var(--ink);color:#fff;font-size:clamp(19px,1.55vw,25px);font-weight:600;letter-spacing:-.01em;box-shadow:0 8px 26px var(--shade);transition:background .2s,transform .25s cubic-bezier(.2,.75,.2,1)}
@@ -345,7 +327,7 @@ body.flight.misted:not(.docked) #world::before{display:none}
 @media(min-height:860px) and (max-width:860px){#world #menu{--m:clamp(.74px,min(100vw/412,(100svh - var(--head))/830),1.6px)}}
 /* One menu for the site and the game. Its button ends the top line, and stays
    in that place in flight, after a crash and while the menu is open. */
-#masthead #menuOpen{flex:none;display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:0 -4px 0 0;padding:0 18px 0 14px;border-radius:24px;background:var(--ink);color:#fff;font:650 15px/1.1 'Segoe UI',system-ui,sans-serif;text-align:left;touch-action:manipulation;transition:background .16s}
+#masthead #menuOpen{flex:none;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 18px 0 14px;border-radius:var(--radius);background:var(--ink);color:#fff;font:650 15px/1.1 'Segoe UI',system-ui,sans-serif;text-align:left;touch-action:manipulation;transition:background .16s}
 #masthead #menuOpen[hidden]{display:none}
 @media(min-width:861px){body.flight #masthead nav{margin-left:auto}#masthead #menuOpen{margin-left:12px}}
 #masthead #menuOpen:hover{background:var(--accent);text-decoration:none}
@@ -360,19 +342,13 @@ body.flight.misted:not(.docked) #world::before{display:none}
 @media(pointer:coarse){
  .fly #masthead #menuOpen{pointer-events:auto;background:#ffffffd9;color:var(--ink);box-shadow:0 1px 10px var(--shade)}
  .fly #menuOpen small{color:var(--soft)}
- .fly #world #chart{translate:0 24px}
 }
 @media(max-height:550px) and (orientation:landscape){
  body.flight #masthead,body.studio #masthead{height:60px;min-height:60px;padding:0}
 }
-@media(pointer:fine) and (max-height:550px) and (orientation:landscape){body.flight #world{margin-top:-26px}#chart{top:38px}#tally{top:52px}}
-@media(min-width:861px) and (min-height:551px){.flight #world #story:not(.arrived){top:73px}}
 @media(max-height:550px) and (orientation:landscape) and (min-width:540px){
  #masthead #menuOpen{order:3;margin-left:8px}
  body #masthead nav{order:2;margin-left:auto}
- .fly #masthead #menuOpen{min-height:44px}
- .fly #world #chart{translate:0 54px}
- .fly #world .chartField{height:min(39svh,176px)}
  #world #outage #broken{display:none}
 }
 @media(max-width:374px) and (orientation:portrait){#world #outage #why{letter-spacing:.05em;padding:0 14px}}
@@ -554,12 +530,10 @@ body.flight.lite #world #view{filter:none;transition:none}
 /* The panel lies where the thumbs steer. Only its buttons take a touch. */
 @media(pointer:coarse){#controls #pick{pointer-events:none}#controls #pick button{pointer-events:auto}}
 #world #jet:not(:disabled):before{content:"\00bb\00a0"}
-/* The right thumb rests there. Both volumes are in the menu. */
-@media(pointer:coarse){.fly #world.manual #cellbar #sound{display:none}}
 /* In a window the sky of the hills fades out under the page links, like the course. */
 @media(pointer:fine){body.flight.hills:not(.fly):not(.docked) #world::before{display:block;background:linear-gradient(180deg,#fff,#ffffffc4 22px,#fff0 78px)}}
 /* Small words, large targets. */
-@media(pointer:coarse){#chart #fullRoute{position:relative}#chart #fullRoute:after{content:"";position:absolute;inset:-7px -12px -11px}#world #watchPath{min-height:44px}}
+@media(pointer:coarse){#world #watchPath{min-height:44px}}
 @media(max-height:550px) and (max-width:600px){.flight #bay #spin{bottom:70px}}
 /* Dark words over dark grass. */
 .hills :is(.energyName,#level,#auto,#tilt){text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 8px #fff,0 0 14px #ffffffd0}
@@ -571,10 +545,22 @@ body.flight.lite #world #view{filter:none;transition:none}
  --plate:#f8fafabd;--plate-on:#fbfcfcf2;--sheet:#fdfdfc;--veil:#e3eef399;--pane-top:#d9e6edeb;--pane:#f7f1e8d1;--pane-end:#e0e8ebcc}
 /* The scene fills the window. The header lies on the sky, in the place that it
    has on every other page of the site. */
-body.flight{--night:var(--ink);--drop:48px;background:#fff}
+body.flight{--night:var(--ink);background:#fff}
 body.flight #masthead{position:absolute;top:0;left:0;right:0;z-index:5;margin:0 auto}
 body.flight #world{height:100svh;min-height:0;max-height:none;margin-top:0}
-body.flight:not(.fly):not(.prologue):not(.launching) #world>:is(#story:not(.arrived),#zone,#chart,#tally,#streak){translate:0 var(--drop)}
+@media(max-width:860px),(max-height:550px){
+ body.flight.aloft:not(.paused,.lost) #masthead{inset:var(--top) var(--right) auto var(--left);width:auto;height:auto;min-height:44px;padding:0}
+ body.flight.aloft:not(.paused,.lost) #masthead #menuOpen{order:4;margin:0 0 0 auto}
+}
+/* On a computer the header stays where every page has it. */
+@media(min-width:861px) and (min-height:551px){body.flight:has(#world){--margin:clamp(24px,4.1vw,60px);--bottom:calc(20px + env(safe-area-inset-bottom));--next:80px}}
+@media(pointer:fine) and (min-width:1600px) and (min-aspect-ratio:26/10){body.flight:has(#world){--margin:var(--pad)}}
+/* On its side both thumbs rest in the lower corners, so nothing sits there. */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:550px){
+ .fly #controls #pick{display:none}
+ .fly #world #cellbar{left:50%;right:auto;transform:translateX(-50%)}
+}
+body.flight.aloft #world #story:not(.arrived){left:var(--left);top:var(--next)}
 body.flight #world::before,body.flight.hills:not(.fly):not(.docked) #world::before{background:none}
 body.flight #controls{background:none}
 body #masthead .studio-name small{color:var(--soft)}
@@ -588,18 +574,17 @@ body #masthead nav a[aria-current]{color:var(--accent)}
 #masthead #menuOpen,.fly #masthead #menuOpen{background:var(--plate);color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff73,0 2px 16px var(--shade)}
 #masthead #menuOpen:hover{background:var(--plate-on);color:var(--ink)}
 #menuOpen small,.fly #menuOpen small{color:var(--soft)}
-#world #cellbar{padding:5px 5px 5px 18px;border-radius:30px;background:var(--plate);box-shadow:inset 0 0 0 1px #ffffff73,0 2px 16px var(--shade)}
+#world #cellbar{padding:4px 4px 4px 14px;border-radius:var(--radius);background:var(--plate);box-shadow:inset 0 0 0 1px #ffffff73,0 2px 16px var(--shade)}
 #cellbar #jet{background:linear-gradient(145deg,var(--deep),var(--accent))}
 #cellbar #jet:disabled{background:var(--line);color:var(--soft)}
 #cellbar #sound:hover{background:var(--plate-on)}
-body.flight #controls :is(#auto,#tilt,#run){min-height:44px;padding:0 17px;border-radius:24px;background:var(--plate);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px #ffffff73,0 2px 16px var(--shade)}
+body.flight #controls :is(#auto,#tilt,#run){min-height:var(--bar);padding:0 17px;border-radius:var(--radius);background:var(--plate);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px #ffffff73,0 2px 16px var(--shade)}
 body.flight #controls :is(#auto,#tilt,#run):hover{background:var(--plate-on);text-decoration:none}
 #controls :is(#auto,#tilt)::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;vertical-align:.08em;box-shadow:inset 0 0 0 1.5px var(--off)}
 #controls :is(#auto,#tilt)[aria-pressed=true]::before{background:#e08a1e;box-shadow:0 0 0 3px #e08a1e3d}
 .hills :is(.energyName,#level,#auto,#tilt){text-shadow:none}
 #cellbar:is([data-state=low],[data-state=empty]) .reserve{border-radius:0;background:none;box-shadow:none}
 #chart :is(#pass,#fullRoute),#world #zone #widthInfo{color:var(--ink)}
-@media(max-width:760px){#world #cellbar{right:auto}}
 #hint{background:var(--plate-on)}
 /* The menu is the same sky, out of focus. */
 #world #menu{background:linear-gradient(180deg,var(--pane-top),var(--pane) 46%,var(--pane-end));-webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25)}
@@ -619,3 +604,64 @@ body.flight #controls :is(#auto,#tilt,#run):hover{background:var(--plate-on);tex
 #world :is(#tally,#streak,#chart){text-shadow:0 0 3px var(--plate-on),0 0 12px var(--plate-on)}
 .flight #world #launch .enter{background:linear-gradient(145deg,var(--deep),var(--accent))}
 #world #outage #crash:before{background:radial-gradient(ellipse 50% 50%,color-mix(in srgb,var(--sheet) 94%,transparent) 30%,color-mix(in srgb,var(--sheet) 76%,transparent) 62%,transparent)}
+/* How to fly, played on the screen at the first start (coach.js). It never takes
+   a touch. The spots sit where the thumbs go, the words stand above the ship. */
+#coach{--x:39%;--y:67%;--t:max(28%,232px);--size:62px;position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .8s ease;color:var(--ink)}
+#coach.on{opacity:1}
+body.paused #coach{opacity:0;transition:opacity .15s}
+#world:has(#coach:not([hidden])) :is(#streak,#hint){visibility:hidden}
+:is(.lost,.docked,.tripOpen) #coach{display:none}
+@media(orientation:portrait) and (max-height:560px){body:has(#coach:not([hidden])) #controls #pick{visibility:hidden}}
+#world #streak{color:color-mix(in srgb,var(--ink),#b3380a calc(100%*var(--heat)))}
+#coach section{position:absolute;inset:0;opacity:0;transition:opacity .55s ease}
+#coach section.now{opacity:1}
+#coach p{position:absolute;left:50%;top:var(--t);margin:0;width:max-content;max-width:calc(100% - 40px);display:grid;gap:5px;justify-items:center;text-align:center;transform:translate(-50%,10px);filter:blur(7px);transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .6s ease}
+#coach .now p{transform:translate(-50%,0);filter:none}
+#coach p::before{content:'';position:absolute;inset:-34px -76px -44px;z-index:-1;background:radial-gradient(closest-side,#ffffffb8,#ffffff6b 46%,#fff0)}
+#coach strong{font:400 40px/1 FirstLight,Georgia,serif;letter-spacing:-.03em}
+#coach small{font:600 16px/1.3 'Segoe UI',system-ui,sans-serif}
+#coach ol{position:absolute;left:50%;top:calc(var(--t) + 84px);transform:translateX(-50%);display:flex;gap:7px;margin:0;padding:0;list-style:none}
+#coach li{width:8px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 24%,#0000);overflow:hidden;transition:width .5s cubic-bezier(.3,0,.2,1)}
+#coach li.now{width:34px}
+#coach li::before{content:'';display:block;height:100%;border-radius:2px;background:var(--ink);transform:scaleX(var(--p,0));transform-origin:left}
+#coach li.done::before{background:#0b7a55;transform:none}
+/* A spot is a ring of glass. The disc inside is the finger, the wave its touch. */
+#coach .spot{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);margin:calc(var(--size)/-2) 0 0 calc(var(--size)/-2);border-radius:50%;background:radial-gradient(circle,#ffffff2e 40%,#ffffff70);box-shadow:inset 0 0 0 1.5px #ffffffd9,0 4px 22px var(--shade)}
+#coach .spot.r{left:calc(100% - var(--x))}
+#coach .spot b{position:absolute;inset:21%;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 3px 12px var(--shade);font:650 20px/1 'Segoe UI',system-ui,sans-serif;animation:coachHold 2.4s ease-in-out infinite both}
+#coach .spot::before,#coach .spot::after{content:'';position:absolute;pointer-events:none}
+#coach .spot::before{inset:0;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 18px #ffffffb0;animation:coachWave 2.4s cubic-bezier(.2,.6,.3,1) infinite both}
+#coach [data-do=steer] .r :is(b),#coach [data-do=steer] .r::before,#coach [data-do=steer] .r::after{animation-delay:1.2s}
+/* Steer: three marks run outwards on the side that is held. */
+#coach [data-do=steer] .spot::after{top:50%;right:calc(100% + 5px);width:32px;height:14px;margin-top:-7px;background:currentColor;-webkit-mask:var(--marks);mask:var(--marks);--marks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 18' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M38 3l-6 6 6 6' opacity='.95'/%3E%3Cpath d='M24 3l-6 6 6 6' opacity='.6'/%3E%3Cpath d='M10 3L4 9l6 6' opacity='.3'/%3E%3C/svg%3E") center/contain no-repeat;animation:coachOut 2.4s ease-out infinite both}
+#coach [data-do=steer] .r::after{right:auto;left:calc(100% + 5px);scale:-1 1}
+/* Boost: light shoots up from both. */
+#coach [data-do=boost] .spot::after{left:50%;bottom:62%;width:5px;height:112px;margin-left:-2.5px;border-radius:3px;background:linear-gradient(#fff0,#fff 55%,#ffd2a8);transform-origin:bottom;animation:coachRush 1.2s ease-out infinite both}
+/* Jump: the finger flicks up and leaves a trail. */
+#coach [data-do=jump] .spot b{animation-name:coachFlick;animation-duration:1.8s}
+#coach [data-do=jump] .spot::before{animation-duration:1.8s}
+#coach [data-do=jump] .spot::after{left:50%;bottom:50%;width:22px;height:86px;margin-left:-11px;border-radius:11px;background:linear-gradient(#ffffffd9,#fff0);transform-origin:bottom;animation:coachTrail 1.8s ease-out infinite both}
+/* Used: the ring fills with light and lets one wide wave go. */
+#coach .done .spot{background:#c9f2dfd9;transition:background .25s}
+#coach .done .spot b{animation:none;transform:scale(1.1);background:#0b7a55;color:#fff;transition:transform .25s,background .25s}
+#coach .done .spot::after{animation:none!important;opacity:0}
+#coach .done .spot::before{animation:coachWide .85s ease-out 1 both;box-shadow:0 0 0 3px #7fe0b8}
+#coach .done strong{color:#0b6e4d;transition:color .25s}
+/* The end: the words thin out into light, the rings open and are gone. */
+#coach.gone{opacity:0;transition:opacity 2.2s cubic-bezier(.45,0,.6,1)}
+#coach.gone p{transform:translate(-50%,-26px) scale(1.06);filter:blur(12px);transition:transform 2.2s cubic-bezier(.2,.5,.3,1),filter 2.2s ease-in}
+#coach.gone .spot{transform:scale(1.9);opacity:0;transition:transform 2.1s cubic-bezier(.15,.6,.3,1),opacity 1.6s ease-out}
+#coach.gone ol{opacity:0;transition:opacity .7s}
+@keyframes coachHold{0%,62%,100%{transform:scale(1);opacity:.82}14%,42%{transform:scale(.8);opacity:1}}
+@keyframes coachWave{0%,12%{transform:scale(.75);opacity:0}16%{opacity:.95}52%,100%{transform:scale(1.85);opacity:0}}
+@keyframes coachWide{0%{transform:scale(.8);opacity:1}100%{transform:scale(2.7);opacity:0}}
+@keyframes coachOut{0%,8%{translate:12px 0;opacity:0}22%,38%{opacity:1}56%,100%{translate:-10px 0;opacity:0}}
+#coach [data-do=steer] .r::after{animation-name:coachOutR}
+@keyframes coachOutR{0%,8%{translate:-12px 0;opacity:0}22%,38%{opacity:1}56%,100%{translate:10px 0;opacity:0}}
+@keyframes coachRush{0%{transform:scaleY(0);opacity:0}25%{opacity:1}70%,100%{transform:translateY(-70px) scaleY(1);opacity:0}}
+@keyframes coachFlick{0%{transform:scale(1);opacity:0}14%,24%{transform:scale(.8);opacity:1}52%{transform:translateY(-92px) scale(.92);opacity:1}72%,100%{transform:translateY(-100px);opacity:0}}
+@keyframes coachTrail{0%,24%{transform:scaleY(0);opacity:0}30%{opacity:1}52%{transform:scaleY(1);opacity:.95}78%,100%{transform:scaleY(1);opacity:0}}
+#coach.keys .spot,#coach.keys .spot::before{border-radius:16px}#coach.keys .spot b{border-radius:10px}
+@media(max-width:760px),(max-height:550px){#coach strong{font-size:34px}#coach small{font-size:15px}#coach ol{top:calc(var(--t) + 74px)}}
+@media(max-height:550px){#coach{--t:86px;--x:20%;--y:77%}}
+@media(orientation:portrait) and (max-width:760px){#coach{--t:max(36%,var(--next) + 52px + var(--map-h));--x:21%;--y:61%;--size:clamp(54px,18vw,72px)}}
