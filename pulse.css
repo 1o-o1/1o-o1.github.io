@@ -657,10 +657,11 @@ body.paused #coach{opacity:0;transition:opacity .15s}
 :is(.lost,.docked,.tripOpen) #coach{display:none}
 @media(orientation:portrait) and (max-height:560px){body:has(#coach:not([hidden])) #controls #pick{visibility:hidden}}
 #world #streak{color:color-mix(in srgb,var(--ink),#b3380a calc(100%*var(--heat)))}
-#coach section{position:absolute;inset:0;opacity:0;transition:opacity .55s ease}
-#coach section.now{opacity:1}
-#coach p{position:absolute;left:50%;top:var(--t);margin:0;width:max-content;max-width:calc(100% - 40px);display:grid;gap:5px;justify-items:center;text-align:center;transform:translate(-50%,10px);filter:blur(7px);transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .6s ease}
-#coach .now p{transform:translate(-50%,0);filter:none}
+/* One hint is gone before the next one comes, so two words never lie on each other. */
+#coach section{position:absolute;inset:0;opacity:0;transition:opacity .3s ease}
+#coach section.now{opacity:1;transition:opacity .5s ease .36s}
+#coach p{position:absolute;left:50%;top:var(--t);margin:0;width:max-content;max-width:calc(100% - 40px);display:grid;gap:5px;justify-items:center;text-align:center;transform:translate(-50%,10px);filter:blur(7px);transition:transform .3s ease-in,filter .3s ease}
+#coach .now p{transform:translate(-50%,0);filter:none;transition:transform .7s cubic-bezier(.2,.7,.2,1) .36s,filter .6s ease .36s}
 #coach p::before{content:'';position:absolute;inset:-34px -76px -44px;z-index:-1;background:radial-gradient(closest-side,#ffffffb8,#ffffff6b 46%,#fff0)}
 #coach strong{font:400 40px/1 FirstLight,Georgia,serif;letter-spacing:-.03em}
 #coach small{font:600 16px/1.3 'Segoe UI',system-ui,sans-serif}
@@ -766,6 +767,8 @@ body.flight #world #tally{top:var(--next);text-align:left;line-height:0}
 @media(pointer:fine) and (min-width:1600px) and (min-aspect-ratio:26/10){body.flight:has(#world){--margin:var(--pad)}}
 @media(min-width:861px) and (max-width:1699px) and (min-height:551px){.newMenu #menuOpen[aria-expanded=false] small{display:none}}
 @media(max-width:860px),(max-height:550px){.flight #world #tally #score{font-size:11px;line-height:40px;letter-spacing:.02em}}
+/* On a computer the sign goes away in full screen too. Esc, F or the menu lead back. */
+:fullscreen body.flight:not(.paused) #world #cellbar #whole{display:none}
 /* Nearly empty over dark grass or water: still readable. */
 body.deep #world #cellbar #jet:disabled{background:#ffffffb8;color:var(--soft);opacity:1}
 body.deep:not(.paused) #world #cellbar:is([data-state=low],[data-state=empty]) #level{color:#ffc2aa!important}
