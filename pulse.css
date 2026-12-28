@@ -736,29 +736,36 @@ body.night:not(.paused):not(.lost) #world #cellbar :is(#sound,#whole) svg{filter
 
 /* One layout for every screen: Auto top left with the score under it, Menu top
    right with the layer and the map under it, the title between them, energy and
-   Boost in the lower left corner. On a computer it begins below the site header. */
+   Boost in the lower left corner. On a computer Auto, the name, the pages and Menu
+   are one row. Where the window is narrow the header makes room for both buttons.
+   The score looks like the layer. */
 :root{--ui:1}
+.flight #world #tally #score{font:650 12px/42px 'Segoe UI',system-ui,sans-serif;letter-spacing:.09em;font-variant-numeric:tabular-nums}
+body.flight #world #tally{top:var(--next);text-align:left;line-height:0}
 #world #zone #widthInfo{animation:readOnce 7s both ease}
 @keyframes readOnce{0%,100%{opacity:0}8%,86%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#world #zone #widthInfo{animation:none}}
 @media(min-width:861px) and (min-height:551px){
- body.flight:has(#world){--top:86px;--next:calc(var(--top) + 44px + var(--hud-gap))}
+ body.flight:has(#world){--page:calc(100vw/var(--ui));--margin:clamp(16px,(var(--page) - 1200px)/2 - 124px,60px);--row:15px;--top:86px;--next:calc(var(--row) + 44px + var(--hud-gap))}
+ body.flight #masthead{width:min(1200px,var(--page) - clamp(40px,11vw,164px),var(--page) - 2*(var(--margin) + 124px))}
  body.flight #masthead nav{margin-left:auto}
- body.flight #masthead #menuOpen{position:fixed;top:var(--top);right:var(--right);margin:0;min-width:104px;min-height:44px}
- body.flight #controls:not(.finished) #transport{--bar:44px;position:absolute;left:var(--left);width:auto;bottom:calc(100svh/var(--ui) - var(--top) - 44px)}
+ body.flight #masthead #menuOpen{position:fixed;top:var(--row);right:var(--right);margin:0;min-width:104px;min-height:44px}
+ body.flight #controls:not(.finished) #transport{--bar:44px;position:absolute;left:var(--left);width:auto;bottom:calc(100svh/var(--ui) - var(--row) - 44px)}
  body.flight #controls:not(.finished) #transport #auto{min-width:104px}
  body.flight #controls #tilt,.flight #world #story :is(#model,#openBay){display:none}
- body.flight #world #tally{top:var(--next);min-width:104px;text-align:center;line-height:1}
- #world #tally #score{font-size:32px}
+ body.flight #world #tally{left:var(--left)}
  body.flight #world #zone{top:calc(var(--top) - 4px)}
  .flight #world #chart{top:calc(var(--next)*var(--ui));right:calc(var(--right)*var(--ui))}
+ .flight #world .chartTop{justify-content:flex-end;gap:20px}
 }
 @media(orientation:portrait) and (max-width:860px),(max-width:860px) and (min-height:551px){
  .fly #world #cellbar #sound{display:none}
- body.flight #world #tally{text-align:left}
  body.flight #world #zone-layer{white-space:nowrap}
  body.flight #world #zone-layer::before,body.flight #world #zone-layer::after{display:none}
 }
+@media(pointer:fine) and (min-width:1600px) and (min-aspect-ratio:26/10){body.flight:has(#world){--margin:var(--pad)}}
+@media(min-width:861px) and (max-width:1699px) and (min-height:551px){.newMenu #menuOpen[aria-expanded=false] small{display:none}}
+@media(max-width:860px),(max-height:550px){.flight #world #tally #score{font-size:11px;line-height:40px;letter-spacing:.02em}}
 /* Nearly empty over dark grass or water: still readable. */
 body.deep #world #cellbar #jet:disabled{background:#ffffffb8;color:var(--soft);opacity:1}
 body.deep:not(.paused) #world #cellbar:is([data-state=low],[data-state=empty]) #level{color:#ffc2aa!important}
