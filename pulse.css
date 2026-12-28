@@ -246,7 +246,6 @@ body.flight.misted:not(.docked) #world::before{display:none}
 #menu .tiles button:active>:first-child{transform:scale(.95)}
 .tiles b{font-weight:650;font-size:max(13.5px,15.5*var(--m));line-height:1.25}
 #menu .tiles small{margin-top:calc(2*var(--m));line-height:1.2;text-wrap:balance}
-#models a[aria-disabled]{opacity:.72;cursor:default}
 @media(min-height:551px){
  #world #menu:has(#zen:not([hidden])){row-gap:clamp(9px,2svh,24px);padding-bottom:12px}
 }
@@ -734,3 +733,32 @@ body.night:not(.paused):not(.lost) #world #cellbar :is(#sound,#whole) svg{filter
  #world .transit .tripFoot{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:10px}
  #world .tripKeys #watchPath{margin-left:auto}
 }
+
+/* One layout for every screen: Auto top left with the score under it, Menu top
+   right with the layer and the map under it, the title between them, energy and
+   Boost in the lower left corner. On a computer it begins below the site header. */
+:root{--ui:1}
+#world #zone #widthInfo{animation:readOnce 7s both ease}
+@keyframes readOnce{0%,100%{opacity:0}8%,86%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#world #zone #widthInfo{animation:none}}
+@media(min-width:861px) and (min-height:551px){
+ body.flight:has(#world){--top:86px;--next:calc(var(--top) + 44px + var(--hud-gap))}
+ body.flight #masthead nav{margin-left:auto}
+ body.flight #masthead #menuOpen{position:fixed;top:var(--top);right:var(--right);margin:0;min-width:104px;min-height:44px}
+ body.flight #controls:not(.finished) #transport{--bar:44px;position:absolute;left:var(--left);width:auto;bottom:calc(100svh/var(--ui) - var(--top) - 44px)}
+ body.flight #controls:not(.finished) #transport #auto{min-width:104px}
+ body.flight #controls #tilt,.flight #world #story :is(#model,#openBay){display:none}
+ body.flight #world #tally{top:var(--next);min-width:104px;text-align:center;line-height:1}
+ #world #tally #score{font-size:32px}
+ body.flight #world #zone{top:calc(var(--top) - 4px)}
+ .flight #world #chart{top:calc(var(--next)*var(--ui));right:calc(var(--right)*var(--ui))}
+}
+@media(orientation:portrait) and (max-width:860px),(max-width:860px) and (min-height:551px){
+ .fly #world #cellbar #sound{display:none}
+ body.flight #world #tally{text-align:left}
+ body.flight #world #zone-layer{white-space:nowrap}
+ body.flight #world #zone-layer::before,body.flight #world #zone-layer::after{display:none}
+}
+/* Nearly empty over dark grass or water: still readable. */
+body.deep #world #cellbar #jet:disabled{background:#ffffffb8;color:var(--soft);opacity:1}
+body.deep:not(.paused) #world #cellbar:is([data-state=low],[data-state=empty]) #level{color:#ffc2aa!important}
