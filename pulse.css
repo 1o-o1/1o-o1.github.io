@@ -713,7 +713,7 @@ body.paused #coach{opacity:0;transition:opacity .15s}
 /* Night on the second lake. Words on the sky turn light. Words on a plate, and the open menu, stay as they are. */
 body.night:not(.paused):not(.lost) :is(.studio-name,.studio-name small,#masthead nav a,#model,#openBay,#zone-name,#zone-layer,#widthInfo,#layerName,#pass,#fullRoute,#score,#passage strong,#passage span,#streak,#cellbar .reserve,#sound,#whole){color:#eef3fc!important;text-shadow:0 0 3px #0b1233e0,0 0 12px #0b1233b0!important}
 body.night:not(.paused):not(.lost) #masthead nav a[aria-current]{color:#9fd0ff!important}
-:is(.studio-name,.studio-name small,#masthead nav a,#model,#openBay,#zone-name,#zone-layer,#widthInfo,#layerName,#pass,#fullRoute,#score,#cellbar .reserve){transition:color .9s}
+body.fade :is(.studio-name,.studio-name small,#masthead nav a,#model,#openBay,#zone-name,#zone-layer,#widthInfo,#layerName,#pass,#fullRoute,#score,#cellbar .reserve){transition:color .9s}
 body.night:not(.paused):not(.lost) #cellbar:is([data-state=low],[data-state=empty]) .reserve{color:#ffb79c!important}
 body.night:not(.paused):not(.lost) #world #cellbar :is(#sound,#whole) svg{filter:drop-shadow(0 0 2px #0b1233)}
 /* The ship page: one line on what the ship is, and no title of a place over it. */
