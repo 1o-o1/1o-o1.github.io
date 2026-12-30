@@ -7,8 +7,819 @@
   <link rel="canonical" href="https://sabbir.page/">
   <title>Sabbir Ahmed | Computer Science PhD Student, UT Dallas</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="screen.css?v=85ccb31d">
-  <script defer src="main.js?v=6f04e862"></script>
+  <script defer fetchpriority="high" src="main.js?v=8c8602c9"></script><script>(function watch(){
+ const first=document.currentScript.previousElementSibling,net=navigator.connection
+ let timer,started=false
+ function stop(){clearTimeout(timer);first.onerror=null}
+ first.claimFlight=function(){
+   if(started)return false
+   started=true
+   stop()
+   // swapModel reuses the first script URL. Keep the working URL first
+   // even if the original transfer is still stalled or returned an error.
+   if(this!==first)first.remove()
+   return true
+ }
+ function retry(){
+   stop()
+   if(started||location.protocol==='file:')return
+   if(document.readyState==='loading')return document.addEventListener('readystatechange',retry,{once:true})
+   const again=document.createElement('script')
+   again.claimFlight=first.claimFlight
+   again.src=first.src+(first.src.includes('?')?'&':'?')+'retry=1'
+   again.fetchPriority='high'
+   document.head.append(again)
+ }
+ first.onload=stop
+ first.onerror=retry
+ if(!net?.saveData)timer=setTimeout(retry,Math.max(3800,800+4400/(net?.downlink||4)))
+})()</script>
+  <style>* {box-sizing:border-box}
+:root {
+  color:#151d1e;
+  font:16px/1.35 'Segoe UI',Arial,sans-serif;
+  --pad:clamp(22px,4.2vw,82px);
+  --paper:#fff;
+  --rust:#a53812;
+  --header:72px;
+  --controls:98px;
+}
+body,h1,p {margin:0}
+button,select,summary,a {font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;text-underline-offset:5px}
+button,select {background:none;padding:0;border:0;min-width:44px;min-height:44px}
+button:hover,summary:hover,a:hover {text-decoration:underline}
+button:disabled {cursor:default;color:#5e6768}
+:focus-visible {outline:3px solid #12618d;outline-offset:1px}
+[hidden] {display:none!important}
+header,nav,#transport,#branch {display:flex;align-items:center}
+header {height:var(--header);justify-content:space-between;padding:0 var(--pad)}
+h1 {font-size:25px;letter-spacing:-.045em;line-height:1.08}
+nav {gap:clamp(19px,2.65vw,44px);font-size:15px;font-weight:520}
+nav a {padding:12px 0;text-decoration:none}
+#world {height:clamp(385px,calc(100svh - var(--header) - var(--controls)),1050px);position:relative;isolation:isolate;background:#ebe9e3;overflow:hidden}
+#view {display:block;width:100%;height:100%;touch-action:pan-y;outline-offset:-4px}
+aside {position:absolute;top:0;right:0;width:min(15vw,188px);min-width:149px;padding:18px 21px 32px 12px;isolation:isolate;pointer-events:none}
+aside::before {content:"";position:absolute;inset:-50px -64px -28px -64px;z-index:-1;background:radial-gradient(ellipse at 59% 42%,#fffffff7 0,#ffffffe3 28%,#ffffff72 53%,#ffffff00 74%);pointer-events:none}
+.circuit {position:relative;font-family:Arial,sans-serif}
+#diagram {position:absolute;inset:0;pointer-events:auto;width:100%;height:100%}
+.circuit:has([aria-expanded=true]) {background:#fdfcf9}
+#map {display:block;width:100%;height:auto;max-height:min(36vh,308px);text-shadow:0 0 4px white,0 1px 2px white}
+aside:has([aria-expanded=true]) {width:min(70vw,295px);padding:12px}
+aside:has([aria-expanded=true]) #map {height:min(60vh,485px);max-height:none}
+#meter {position:absolute;bottom:0;left:0;right:0;height:3px;background:#ffffff55}
+#meter div {height:100%;background:#bf4819;transform-origin:left;transform:scaleX(0)}
+#loading {position:absolute;top:50%;width:100%;text-align:center}
+#controls {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:var(--controls);padding:0 var(--pad);gap:14px;font-size:15px}
+#where {min-width:0}
+#place {font-size:clamp(19px,1.6vw,25px);font-weight:600;letter-spacing:-.035em}
+#boost {font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--rust)}
+#world noscript {position:absolute;inset:20%;background:white;padding:20px}
+#cue {color:#445253;font-size:14px;margin-top:3px}
+#branch {gap:3px}
+#branch button {min-width:59px;padding-inline:10px;font-weight:600;color:#343d3f;border-bottom:2px solid #d5dadb}
+#branch button[aria-pressed=true] {color:var(--rust);border-color:currentColor}
+#branch button:disabled {opacity:.72;text-decoration:none}
+#transport {gap:clamp(10px,1.6vw,28px);justify-content:flex-end;font-weight:550}
+#auto[aria-pressed=true] {color:var(--rust)}
+#notes {width:min(760px,calc(100% - 2 * var(--pad)));margin:20px auto 60px;line-height:1.55}
+#notes p {margin:15px 0}
+summary {font-weight:650;min-height:44px}
+@media(max-width:920px) {
+  #controls {font-size:14px}
+  #cue {font-size:13px}
+  #branch button {min-width:48px;padding:0 7px}
+}
+@media(max-width:760px) {
+  :root {--pad:16px;--header:82px;--controls:125px}
+  header {align-content:center;flex-wrap:wrap;padding-top:8px}
+  h1 {font-size:21px}
+  nav {width:100%;gap:5px;justify-content:space-between;font-size:14px}
+  aside {width:118px;min-width:0;padding:8px 9px 16px 0}
+  #map {max-height:min(25vh,199px)}
+  #controls {grid-template-columns:1fr auto;grid-template-rows:1fr auto;gap:3px 8px;padding:4px var(--pad) 6px}
+  #branch button {min-width:43px;padding:0 4px}
+  #place {font-size:18px}
+  #boost {display:none}
+  #cue {font-size:12px;line-height:1.26}
+  #transport {grid-column:1/-1;justify-content:space-between}
+}
+@media(max-width:370px) {
+  :root {--pad:10px}
+  #place {font-size:16px}
+  #branch button {min-width:39px}
+}
+@media(max-height:600px) and (orientation:landscape) {
+  :root {--header:48px;--controls:68px}
+  header {flex-wrap:nowrap;padding-top:0}
+  h1 {white-space:nowrap;font-size:18px}
+  nav {width:auto;gap:13px;font-size:13px}
+  #world {min-height:205px;height:calc(100svh - 116px)}
+  #controls {display:flex;justify-content:space-between}
+  #where {width:32%}
+  #cue {font-size:12px}
+  #map {max-height:52vh}
+}
+
+#story {position:absolute;left:var(--pad);top:23px;width:min(475px,65%);pointer-events:none;color:#17292f;text-shadow:0 1px 3px white,0 0 9px white}
+#model,#layer,#readout {font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}
+#model {margin-bottom:8px}
+#sentence {font:clamp(21px,2vw,32px)/1.15 Georgia,serif;letter-spacing:-.025em;text-wrap:balance}
+#ending {color:#9f3111;font-style:italic}
+#sentence.complete {background:#fffffff2;box-shadow:0 0 0 10px #fffffff2}
+#layer,#readout {text-align:center;text-shadow:0 0 4px white,0 0 9px white}
+#value {color:#9e3900}
+#value[data-sign=negative] {color:#075a8e}
+#readout {background:#ffffffdf;padding:4px;border-radius:3px}
+@media(max-width:760px){
+  #story {top:10px;width:calc(100% - 146px)}
+  #model,#layer,#readout {font-size:11px}
+  #sentence {font-size:clamp(16px,4.8vw,21px)}
+  #readout span {display:block}
+  aside {width:126px}
+}
+@media(max-height:600px) and (orientation:landscape){
+  #story {top:6px;width:52%}
+  #model,#layer,#readout {font-size:11px;margin-bottom:0}
+  #sentence {font-size:15px}
+  aside {padding:5px;width:116px;min-width:0}
+  #map {max-height:40vh}
+  #controls {gap:4px}
+  #branch button {min-width:39px}
+  #transport {gap:6px}
+  #place {font-size:16px}
+}
+
+#story {background:rgba(255,255,255,.87);box-shadow:0 0 26px 20px rgba(255,255,255,.87);border-radius:4px}
+#layer {background:#ffffffde;border-radius:3px;padding:2px 0}
+@media(max-width:760px){
+  #story {width:calc(100% - 150px);box-shadow:0 0 12px 8px rgba(255,255,255,.87)}
+  aside:not(:has([aria-expanded=true])) #map {max-height:min(17vh,144px)}
+  #readout span {display:inline}
+}
+
+
+@media(max-width:370px){
+  nav {font-size:13px}
+}
+@media(max-width:335px){
+  nav {font-size:12px}
+}
+
+@media(max-width:760px){
+  #world:has(#diagram[aria-expanded=true]) #story {visibility:hidden}
+}
+#controls.finished #branch {visibility:hidden}
+#scores {font-variant-numeric:tabular-nums}
+
+#story {background:transparent;box-shadow:none;text-shadow:0 1px 3px white} #story::before {content:"";position:absolute;inset:-50px -41px -37px -82px;z-index:-1;background:radial-gradient(ellipse 72% 72% at 38% 40%,#fffffff9 0%,#ffffffe6 42%,#ffffff00 89%)} #story{isolation:isolate} #sentence.complete{background:#ffffffeb}
+
+#power {position:absolute;bottom:19px;left:var(--pad);display:flex;align-items:center;gap:13px;color:#11282f;font-size:12px;font-weight:650;text-shadow:0 1px 2px white;isolation:isolate}
+#power::before{content:"";position:absolute;z-index:-1;inset:-17px -28px -22px -45px;background:radial-gradient(ellipse at center,#fffffff5 0%,#ffffffab 43%,#ffffff00 74%)}
+#power .reserve{min-width:104px;background:#ffffffdb;padding:6px 8px;border-radius:5px}
+#level{float:right;font-variant-numeric:tabular-nums}
+#fuel{background:#c1ccce;height:5px;overflow:hidden;margin-top:4px;border-radius:5px}
+#fill{background:#106562;height:100%;transform-origin:left center}
+#jet {color:white;font-weight:650;min-width:80px;padding:0 14px;background:#133c48;border-radius:100px;font-size:14px}
+#jet:disabled{background:#e4eeec;color:#304c50;cursor:default;text-decoration:none}
+#power[data-state=low] #fill{background:#b9380a}
+#power[data-state=surge] #jet{background:#9f3807;color:white}
+#power[data-state=glide] #fill{background:#376ba9}
+#view.dimmed{filter:saturate(.18) brightness(.64)}
+#outage{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);width:min(90%,640px);text-align:center;color:white;text-shadow:0 2px 12px #102738,0 1px 4px black;pointer-events:none}
+#outage strong{display:block;font:clamp(28px,4vw,58px)/1.2 Georgia,serif;letter-spacing:-.04em;margin-bottom:.25em}
+#outage span{font-size:clamp(14px,1.5vw,19px)}
+@media(prefers-reduced-motion:no-preference){
+ #view.dimmed{transition:filter .75s ease}
+ #outage{animation:out .72s both cubic-bezier(.2,.7,.25,1)}
+ @keyframes out{from{opacity:0;transform:translate(-50%,-38%) scale(.94)}}
+}
+@media(max-width:760px){#power{bottom:10px;gap:7px}#jet{min-width:70px;padding-inline:10px}}
+@media(max-height:520px){#power{bottom:5px;left:10px;transform-origin:left bottom;gap:6px}#power .reserve{min-width:87px}#jet{min-width:65px}}
+
+
+/* Flight uses the regular weight only. Keep the optical size axis at every screen size. */
+@font-face{font-family:FirstLight;src:url(newsreader-400.woff2) format("woff2");font-display:swap}
+#world{background:#fff}
+#world::before{content:"";position:absolute;pointer-events:none;inset:0;z-index:0;background:linear-gradient(180deg,white,rgba(255,255,255,0) 17%,transparent 87%,#ffffffb0 98%,#fff)}
+#launch{position:absolute;inset:0;z-index:5;width:100%;height:100%;display:grid;place-items:center;align-content:center;gap:30px;background:#fff;cursor:pointer;text-decoration:none}
+.opening{font:400 clamp(33px,5.4vw,96px)/1.09 FirstLight,Georgia,serif;letter-spacing:-.054em;color:#1b2629;text-align:left;width:fit-content;max-width:92%;transform:translateY(-2vh)}
+.opening span{display:block;text-wrap:balance}
+.opening span+span{color:#41535a}
+.enter{color:#445b64;font-size:14px;padding:12px 14px;opacity:0}
+#launch:hover .enter,#launch:focus-visible .enter{opacity:1}
+.prologue #world :is(#view,#story,aside,#meter,#power,#loading),.prologue #controls,.prologue .models,.prologue #notes{visibility:hidden}
+.prologue.dawn #world :is(#view,#story,aside,#meter,#power),.prologue.dawn #controls,.prologue.dawn .models,.prologue.dawn #notes{visibility:visible}
+.dawn #launch{opacity:0;transition:opacity 1.62s ease-in-out}
+.dawn #launch .opening{transform:translateY(-4vh);transition:transform 1.5s ease-out}
+.dawn #controls,.dawn #notes,.dawn .models{animation:quiet 1.6s both ease-in}
+@keyframes quiet{0%,38%{opacity:0}100%{opacity:1}}
+#story{font-family:inherit;text-shadow:none}
+#sentence{font-family:FirstLight,Georgia,serif;line-height:1.1;letter-spacing:-.035em}
+#warning{position:absolute;bottom:29px;left:50%;transform:translateX(-50%);max-width:90%;padding:9px 15px;background:#fffdf7f2;border-radius:6px;color:#8b341a;font-size:14px;text-align:center;font-weight:550;pointer-events:none}
+#view.dimmed{filter:saturate(.1) brightness(.44)}
+#power[data-state=low] #level{color:#97330d}
+#power[data-state=low] #fuel{background:#e2b8ac}
+#outage{top:49%}
+#outage strong{font-family:FirstLight,Georgia,serif}
+.models,#notes{width:min(760px,calc(100% - 2 * var(--pad)));margin:10px auto}
+#notes{margin-bottom:55px}
+.models{margin-top:28px}
+.models .choices{display:flex;align-items:center;gap:25px;flex-wrap:wrap;margin:0 0 22px}
+.models .choices>*{text-align:left;color:#153c41;font-weight:500}
+.models .choices button:disabled{color:#586264}
+.models .choices small{display:block;font-size:13px;font-weight:400;margin-top:3px}
+@media(max-width:920px){#warning{bottom:72px;width:max-content;max-width:92%;font-size:13px}}
+@media(max-width:700px){.opening{font-size:clamp(30px,9.4vw,51px);width:87%;max-width:470px;line-height:1.09}.opening span{text-wrap:balance}}
+@media(max-height:500px){.opening{font-size:clamp(20px,4.6vw,44px);max-width:84%}#warning{bottom:10px;left:auto;right:5%;transform:none;max-width:50%}}
+@media(prefers-reduced-motion:reduce){.enter{opacity:1}#launch,.dawn #controls,.dawn #notes,.dawn .models{transition:none;animation:none}}
+
+
+
+
+#power #sound{border:1px solid #1b39402a;border-radius:50%;padding:0;display:grid;place-items:center;width:40px;height:40px;background:#fffffff0;color:#183345;touch-action:manipulation}
+#power #sound:hover{box-shadow:0 0 0 3px #ffffff90}
+#power #sound[aria-pressed="true"]{color:#fff;background:#183345}
+#power #sound[aria-pressed="true"] .silent,#power #sound[aria-pressed="false"] .waves,#power #sound[hidden]{display:none}
+#sound svg{pointer-events:none}
+@media(max-width:379px){#power #sound{width:36px;height:36px}}
+
+
+.flight #world #story::before,.flight #world aside::before,.flight #world #power::before{content:none}
+.flight #world #story:not(.arrived){text-shadow:none}
+body.flight #world #view{mask-image:linear-gradient(#0000 3%,#0002 15%,#0005 22%,#000 38%,#000 84%,#0000 100%)}
+.flight #world #layer,.flight #world #readout{background:#ffffffeb;border-radius:9px}
+.flight #world aside:not(:has([aria-expanded=true])) #map{filter:drop-shadow(0 0 4px #fff9)}
+.flight #world aside:has([aria-expanded=true]){background:#fffffff0;border-radius:16px;right:10px}
+@media(max-width:760px){body.flight #world #view{mask-image:linear-gradient(#0000 3%,#0002 16%,#0005 22%,#000 36%,#000 80%,#0000 95%)}}
+
+#notes #path-inspector {
+  margin: 1.35rem 0 1.6rem;
+  padding: 1rem 0;
+  border-block: 1px solid #c3d0d5;
+  color: #173445;
+  font-size: .925rem;
+  line-height: 1.45;
+}
+#notes #path-inspector h2 {
+  font: 650 1.08rem/1.25 'Segoe UI', Arial, sans-serif;
+  letter-spacing: -.025em;
+  margin: 0;
+}
+#notes #path-inspector p {margin: .48rem 0 0}
+#notes #path-inspector table {
+  width: 100%;
+  margin-top: .8rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#notes #path-inspector :is(th,td) {
+  padding: .32rem .45rem .32rem 0;
+  text-align: left;
+  border-bottom: 1px solid #e1e8eb;
+}
+#notes #path-inspector th {font-weight: 600; color: #445e6d}
+#notes #path-inspector :is(th,td):last-child {text-align: right; padding-right: 0; white-space: nowrap}
+#notes #path-inspector td:last-child {font-weight: 650}
+#notes #path-inspector .positive {color: #934107}
+#notes #path-inspector .negative {color: #075984}
+#notes #path-inspector .path-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 460px) {
+  #notes #path-inspector table {font-size: .8rem}
+  #notes #path-inspector :is(th,td) {padding-right: .32rem; overflow-wrap: anywhere}
+  #notes #path-inspector td:last-child {overflow-wrap: normal}
+}
+
+/* The same question travels from center stage into the margin. */
+.flight #world #story:not(.arrived){width:fit-content;max-width:43%;top:61px;isolation:isolate;z-index:3}
+#world #story:not(.arrived) #sentence{font-size:clamp(17px,1.67vw,28px);line-height:1.16;letter-spacing:-.037em;transform-origin:0 0;width:max-content;max-width:100%;text-wrap:wrap}
+#world .blank{display:inline-block;white-space:nowrap;color:#104a5b}
+.blank i{display:inline-block;width:3.5em;border-bottom:1.3px solid currentColor;vertical-align:baseline;margin:0 .12em .02em 0}
+.complete .blank{display:none!important}
+#world #story #model{color:#164350;pointer-events:auto;min-height:34px;letter-spacing:.015em;font-size:13px;cursor:pointer}
+body.flight.prologue #world #story.aligned{visibility:visible;z-index:6}
+.prologue #world #model{visibility:hidden}
+.prologue:not(.dawn) #sentence{transform:var(--lift);will-change:transform}
+.flight.dawn #world #sentence{transform:none;transition:transform 2.45s cubic-bezier(.65,0,.22,1)}
+.flight.dawn #world #launch{transition:opacity 2.25s cubic-bezier(.58,0,.32,1)}
+.flight #world #launch .enter{position:absolute;top:73%;font-size:14px;opacity:1;text-decoration:none}
+.flight #world #launch:hover{text-decoration:none}
+#zone{position:absolute;top:75px;left:50%;transform:translateX(-50%);color:#143e4c;text-align:center;pointer-events:none;max-width:38%;width:max-content;text-shadow:0 1px 8px #fffd}
+#zone-layer{display:block;font-size:11px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:#38616a}
+#zone-name{display:block;font-size:clamp(17px,1.6vw,25px);font-weight:580;letter-spacing:-.04em;text-shadow:0 0 11px #b0ffffb0}
+#zone-name:before{content:'';display:inline-block;width:.32em;height:.32em;vertical-align:.14em;margin-right:.42em;background:#10a69c;box-shadow:0 0 9px #5cfff5;border-radius:50%}
+#world #layer{display:none}
+.prologue #zone,#world:has(.arrived) #zone{visibility:hidden}
+#world aside:not(:has([aria-expanded=true])){width:min(16vw,201px)}
+#world #view{touch-action:none;cursor:grab}
+#world #view:active{cursor:grabbing}
+#world #view.dimmed{filter:saturate(.72) brightness(.92)}
+#world #outage{pointer-events:auto;background:#fffefaf5;width:min(430px,90%);color:#1a343c;border-radius:22px;text-shadow:none;box-shadow:0 12px 50px #213d4c14;padding:24px;z-index:4}
+#world #outage strong{font-size:clamp(26px,3vw,40px)}
+#world #outage span{display:block;line-height:1.4;font-size:15px;margin-bottom:16px}
+#outage button{padding:0 14px;font-weight:600;font-size:14px;min-height:44px}
+#resumeHere,#jet{background:#123f4e;color:white;border-radius:30px}
+#pilot{display:flex;align-items:center;justify-content:center}
+#pick{position:absolute;bottom:calc(100% + 13px);left:50%;transform:translateX(-50%);border:1px solid #ffffffac;background:#fffffff2;color:#173944;padding:8px 10px 9px;box-shadow:0 4px 25px #234b5610;border-radius:18px;text-align:center;max-width:95%;width:max-content}
+#prompt{display:block;font-size:12px;font-weight:600;margin:0 0 6px}
+#controls #branch{justify-content:center;gap:6px}
+#controls #branch button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;min-width:91px;padding:0 13px;min-height:43px;border-radius:13px;border:1px solid #b7cccf;color:#173944;transition:background .24s,color .24s;touch-action:manipulation}
+#branch kbd{font:600 11px/1 'Segoe UI',sans-serif;border:1px solid #6e999c88;border-radius:4px;padding:4px}
+#controls #branch button[aria-pressed=true]{background:#123e4c;border-color:#123e4c;color:#fff}
+#controls #branch button:hover{box-shadow:0 0 0 2px #3980786b;text-decoration:none}
+#deadline{height:2px;background:#d8e3e6;margin:6px 9px 0}
+#deadline i{display:block;background:#297470;height:100%;transform-origin:left}
+#steering{display:flex;align-items:center;gap:12px}
+#steering button{width:56px;font:22px system-ui;border:1px solid #9ab6ba;touch-action:none;border-radius:29px;background:#ffffffc9;user-select:none;line-height:1}
+#steering button:active{background:#154154;color:white}
+#steering span{font-size:13px;opacity:.87}
+#controls #transport{gap:clamp(8px,1.24vw,24px)}
+#transport button{font-size:14px}
+#auto{min-width:64px}
+#world #warning{bottom:calc(var(--controls) + 110px)}
+#controls.finished #pilot{display:none}
+#controls.finished #transport{grid-column:3}
+#models{margin:auto;max-height:86vh;width:min(490px,94%);border:0;border-radius:20px;padding:26px;background:#fffffe;color:#173542}
+#models::backdrop{background:#173a4840}
+#models h2{margin:0;font:32px/1.05 FirstLight,Georgia,serif;letter-spacing:-.04em}
+#models .dialogHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#closeModels{font-size:26px}
+#models p{font-size:14px;color:#496168}
+#models .choices{display:grid;gap:6px;margin:18px 0}
+#models .choices>*{text-decoration:none;display:block;padding:12px 14px;border-radius:12px;font-size:16px;line-height:1.1}
+#models .choices a{background:#edf4f3}
+#models .choices a:hover{outline:2px solid #628b8c}
+#models .choices button{background:#f4f4f3;color:#515d63;opacity:1}
+#models .choices button:before{content:'';display:inline-block;width:9px;height:8px;margin-right:8px;border:1.5px solid;border-radius:2px;box-shadow:inset 0 -3px currentColor}
+@media(max-width:1050px){
+ #world #story:not(.arrived) #sentence{font-size:16px}
+ #steering span{display:none}
+ #zone{max-width:33%}
+ #controls #transport{gap:8px}
+}
+@media(max-width:860px){
+ .flight #world #story:not(.arrived){top:34px}
+ #zone{top:48px}
+ #world aside:not(:has([aria-expanded=true])){width:123px}
+}
+@media(max-width:760px){
+ .flight #world #story:not(.arrived){max-width:calc(100% - 144px);top:30px}
+ #world #story:not(.arrived) #sentence{font-size:clamp(13px,3.75vw,17px)}
+ #world #model{margin-bottom:1px}
+ #zone{top:clamp(145px,22vh,210px);max-width:70%;text-shadow:0 0 14px #fff,0 1px 6px white}
+ #zone-name{font-size:18px}
+ #world aside:not(:has([aria-expanded=true])){width:105px}
+ #world #readout{font-size:11px}
+ #world #map{max-height:120px}
+ #world aside:has([aria-expanded=true]) #map{max-height:50vh}
+ #controls #branch button{padding-inline:9px;font-size:13px;min-width:76px}
+ #pick{bottom:calc(100% + 2px);padding:6px 8px}
+ #branch kbd{display:none}
+ #steering button{width:49px}
+ #steering{gap:6px}
+ .flight #world:has(~#controls #pick:not([hidden])) #power{bottom:calc(var(--controls) + 91px)}
+ .flight #world #warning{left:auto;right:10px;transform:none;font-size:11px;max-width:44%;bottom:calc(var(--controls) + 98px)}
+ #controls.finished #transport{grid-column:1/-1}
+}
+@media(max-height:600px) and (orientation:landscape){
+ .flight #world #story:not(.arrived){top:17px;max-width:31%}
+ #world #story:not(.arrived) #sentence{font-size:12px}
+ #zone{top:27px}
+ #controls #where{max-width:28%}
+ #controls #cue{display:none}
+ #world #power .reserve{font-size:10px}
+ #controls #pick{padding:4px;bottom:calc(100% + 1px)}
+ #controls #branch button{min-width:60px;padding-inline:6px}
+ #controls #prompt,#controls #branch kbd{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .prologue:not(.dawn) #sentence{transform:var(--lift)}
+ .flight.dawn #world #sentence,#branch button{transition:none}
+}
+
+/* Compact mode keeps the field open. The map grows into a paused guide. */
+#world #diagram:after{content:'⤢';position:absolute;top:0;right:0;font-size:17px;color:#235b67}
+#world #diagram[aria-expanded=true]:after{content:'×';font-size:26px}
+.flight #world aside:not(:has([aria-expanded=true])){width:clamp(228px,20.4vw,315px);padding:8px 20px 8px 8px;top:55px}
+.flight #world aside:not(:has([aria-expanded=true])) #map{height:auto;max-height:min(41vh,333px);filter:drop-shadow(0 1px 6px #ffffffab)}
+#world #readout{width:fit-content;padding:4px 10px;margin:3px auto 0}
+.flight #world aside:has([aria-expanded=true]){padding:16px;top:48px;right:24px;width:min(400px,93%);z-index:5;box-shadow:0 12px 50px #12364714}
+.flight #world aside:has([aria-expanded=true]) #map{height:clamp(200px,58vh,490px);max-height:none}
+.flight #world aside:has([aria-expanded=true]) #layer{display:block}
+#world #diagram:focus-visible{outline-offset:2px}
+.flight .dawn .enter,.flight.dawn .enter{visibility:hidden}
+#controls #branch button{transition:box-shadow .15s ease}
+#controls #branch button:active{transform:translateY(1px)}
+#controls #pick{animation:arrive .24s ease-out both}
+@keyframes arrive{from{opacity:0;translate:0 4px}to{opacity:1;translate:0}}
+@media(max-width:1050px){
+ .flight #world aside:not(:has([aria-expanded=true])){width:195px;right:8px;padding-right:6px}
+ #world #story:not(.arrived) #sentence{font-size:15px}
+ #world #power{gap:6px}
+ #power .reserve{max-width:89px}
+}
+@media(min-width:761px) and (max-width:920px){
+ #controls #branch kbd{display:none}
+ #controls #branch button{min-width:67px}
+ #controls #pick{left:55%}
+}
+@media(max-width:760px){
+ .flight #world #story:not(.arrived){max-width:calc(100% - 170px)}
+ .flight #world aside:not(:has([aria-expanded=true])){width:clamp(128px,38vw,181px);top:33px;right:8px;padding:4px}
+ .flight #world aside:not(:has([aria-expanded=true])) #map{max-height:22vh}
+ .flight #world aside:has([aria-expanded=true]){right:3.5%;top:29px;width:min(358px,93%)}
+ .flight #world aside:has([aria-expanded=true]) #map{height:49vh}
+ #world #readout{font-size:11px}
+ #world #story:not(.arrived) #sentence{font-size:clamp(13px,3.65vw,16px);text-wrap:pretty}
+ .flight #world #zone{top:clamp(143px,22vh,189px);left:var(--pad);text-align:left;transform:none;max-width:53%}
+ #zone-name{font-size:16px}
+ #zone-layer{font-size:10px}
+ .flight #world #power,.flight #world:has(~#controls #pick:not([hidden])) #power{bottom:auto;top:62%;transform:translateY(-15%);left:10px;right:10px;flex-wrap:wrap;width:78px;gap:3px}
+ .flight #world #power .reserve{width:78px;padding:5px;font-size:10px}
+ #power #jet{font-size:12px;min-height:40px;min-width:75px}
+ #power #sound{position:absolute;right:calc(96px - 100vw);top:5px;width:42px;height:42px}
+ .flight #world #warning{max-width:65%;bottom:auto;top:36%;left:10px;right:auto}
+ #world #outage{top:52%;padding:19px 12px}
+ #world #outage button{font-size:13px;padding-inline:10px}
+ #controls #transport{gap:7px;justify-content:space-between}
+ #controls #transport button{font-size:13px}
+ #controls #auto{min-width:52px}
+ .flight #controls #pick{bottom:calc(100% + 2px);padding:4px 6px}
+ #prompt{font-size:11px;margin-bottom:3px}
+ #deadline{margin-top:4px}
+ #controls.finished #transport{grid-column:1/-1}
+}
+@media(max-width:360px){
+ .flight #world #story:not(.arrived){max-width:calc(100% - 152px)}
+ .flight #world #zone{top:161px}
+ .flight #world #power,.flight #world:has(~#controls #pick:not([hidden])) #power{top:57%}
+ #world #map{max-height:120px}
+}
+@media(max-height:600px) and (orientation:landscape){
+ .flight #world aside:not(:has([aria-expanded=true])){top:20px;width:145px}
+ .flight #world aside:not(:has([aria-expanded=true])) #map{max-height:36vh}
+ .flight #world aside:has([aria-expanded=true]){top:14px;width:242px;padding:4px}
+ .flight #world aside:has([aria-expanded=true]) #map{height:47vh;min-height:0}
+ #controls #pick{left:auto;right:14px;transform:none}
+ #world #story:not(.arrived) #sentence{font-size:12px}
+ .flight #world #zone{top:26px;left:50%;transform:translateX(-50%);text-align:center}
+}
+@media(prefers-reduced-motion:reduce){#controls #pick{animation:none}}
+#world #turn{position:absolute;display:flex;z-index:8;top:65%;left:50%;transform:translateX(-50%);width:96%;max-width:400px;align-items:center;flex-direction:column;gap:7px;color:#234958;font-size:14px;text-align:center}
+#turn button{border:1px solid #aec2c5;border-radius:24px;padding:0 20px;min-height:44px;margin-top:4px;font-size:14px;background:white}
+.rotateNotice #launch .enter{visibility:hidden}
+.flight #world aside #layer{display:block;color:#173f4b;font-size:13px;text-transform:uppercase;letter-spacing:.09em;width:92%;margin:0 auto 1px;text-align:center;background:transparent;line-height:1.3}
+#world #layer:after{content:'';display:block;height:4px;margin:5px auto 0;max-width:220px;border-radius:2px;background:linear-gradient(to right,#16756e var(--done),#76959955 var(--done));mask-image:repeating-linear-gradient(to right,#000 0 calc(100% / var(--total) - 1.5px),transparent calc(100% / var(--total) - 1.5px) calc(100% / var(--total)))}
+#world #zone{align-items:center;display:flex;flex-direction:column;top:67px;color:#104250}
+#zone-layer{position:relative;display:inline-flex;align-items:center;gap:9px;font-size:11px;color:#2b6b70;letter-spacing:.17em}
+#zone-layer:before,#zone-layer:after{content:'';height:5px;width:clamp(26px,3.6vw,66px);background:linear-gradient(90deg,#16cac100,#10948c);clip-path:polygon(0 42%,86% 42%,91% 0,100% 0,96% 100%,85% 100%,81% 62%,0 62%)}
+#zone-layer:after{transform:scaleX(-1)}
+#zone-name{font-size:clamp(21px,2.15vw,34px);text-shadow:0 0 8px #adfff495,0 0 12px #fff;letter-spacing:-.036em;margin-top:1px}
+#zone-name:before{display:none}
+#zone-name:after{content:'';display:block;margin:4px auto;width:19px;height:7px;clip-path:polygon(0 0,50% 50%,100% 0,50% 100%);background:#1e8383}
+#controls.manual #steering button{border-color:#33716e;background:#163f4c;color:white;box-shadow:0 1px 12px #163f4c19}
+#controls.manual #steering span{color:#173f4b;font-weight:600}
+#controls #steering button:active{background:#0f776c;color:white}
+#steering button{font-size:25px;display:grid;place-items:center;min-height:46px}
+#steering svg{width:25px;pointer-events:none}
+#controls #pick{max-width:97%}
+@media(max-width:760px){
+ .flight #world aside #layer{font-size:10px}
+ #world #layer:after{height:3px}
+ .flight #world #zone{top:clamp(145px,21vh,195px);align-items:start}
+ #world #zone-name{font-size:17px}
+ #zone-layer{font-size:10px;letter-spacing:.11em}
+ #zone-layer:before,#zone-layer:after{width:18px}
+ #zone-name:after{display:none}
+ #steering button{width:53px;font-size:24px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body.flight{--controls:56px;--header:46px;--pad:max(14px,env(safe-area-inset-left))}
+ body.flight #masthead{height:46px;min-height:46px;flex-wrap:nowrap;gap:9px;padding:0 0 3px;width:calc(100% - var(--pad) * 2)}
+ .flight #masthead .studio-name small{display:none}
+ body.flight #masthead a.studio-name{font-size:16px}
+ body.flight #masthead nav{width:auto;gap:clamp(7px,1.4vw,18px)}
+ body.flight #masthead nav a{font-size:clamp(11px,1.6vw,14px)}
+ .flight #world{height:calc(100svh - 34px);min-height:238px;margin-top:-12px}
+ .flight #world #story:not(.arrived){top:16px;left:var(--pad);max-width:32%}
+ #world #story:not(.arrived) #sentence{font-size:clamp(11px,1.6vw,14px)}
+ .flight #world #model{font-size:11px;min-height:26px;margin:0}
+ .flight #world #zone{top:29px;left:50%;transform:translateX(-50%);align-items:center}
+ #world #zone-name{font-size:19px}
+ #world #zone-layer{font-size:9px}
+ .flight #world aside:not(:has([aria-expanded=true])){width:clamp(145px,21vw,208px);top:22px;padding:0;right:var(--pad)}
+ .flight #world aside:not(:has([aria-expanded=true])) #map{max-height:46vh}
+ .flight #world aside #layer{font-size:10px}
+ #world #readout{font-size:10px}
+ #controls #pick{bottom:calc(50svh - 65px);transform:translateY(50%);left:var(--pad);right:auto;padding:4px 7px;border-radius:12px}
+ #controls #prompt{display:block;font-size:10px;margin-bottom:2px}
+ #controls #branch{gap:4px}
+ #controls #branch button{min-width:clamp(48px,7.1vw,72px);font-size:12px;padding-inline:4px;min-height:39px}
+ #controls #deadline{margin-top:3px}
+ .flight #world #power,.flight #world:has(~#controls #pick:not([hidden])) #power{width:auto;left:var(--pad);top:auto;right:auto;bottom:calc(var(--controls) + 4px);transform:none;gap:5px}
+ #power #sound{position:static;width:36px;height:36px;min-width:36px;min-height:36px}
+ #power #jet{min-height:36px;min-width:64px;font-size:12px}
+ #world #power .reserve{max-width:86px}
+ #controls #transport{grid-column:auto;gap:5px}
+ #controls #transport button,#controls #transport select{font-size:12px}
+ #controls #transport #auto{min-width:50px}
+ #controls #place{font-size:15px}
+ #controls #where{width:26%}
+ #controls #steering button{width:48px;min-height:42px}
+ #controls #steering span{display:none}
+ #world #outage{padding:13px;top:47%}
+ #world #outage strong{font-size:25px}
+ #world #outage span{margin-bottom:5px;font-size:13px}
+ #world #warning{top:auto;left:auto;right:12px;bottom:61px;transform:none}
+}
+@media(max-height:360px) and (orientation:landscape){
+ #controls #pick{bottom:calc(50svh - 67px)}
+ .flight #world aside:not(:has([aria-expanded=true])) #map{max-height:40vh}
+ .flight #world #story:not(.arrived) #sentence{font-size:11px}
+ #controls #boost{display:none}
+}
+/* Signal loss remains in the scene. No overlay window or page change. */
+.flight.lost #world #view{filter:saturate(.78);transition:filter 1.35s ease}
+body.flight #world #outage{
+ inset:0;transform:none;display:block;pointer-events:none;z-index:3;border-radius:0;box-shadow:none;width:100%;padding:0;
+ background:radial-gradient(ellipse 60% 44% at 50% 32%,#fffaf1da 6%,#fffaf17d 55%,transparent 95%);
+ color:#123743;animation:none;text-align:center
+}
+#world #outage #crash{position:absolute;width:100%;top:33%;left:0;transform:translateY(-50%);text-shadow:0 2px 19px #fff9}
+#world #outage #broken{height:clamp(24px,4vh,44px);display:flex;justify-content:center}
+#broken svg{height:100%;fill:none;stroke:#36867e;stroke-width:1.3;stroke-linecap:round}
+#broken .loss{stroke-width:2.6;stroke:#b3481e}
+#world #outage #why{display:block;margin:.7em 0 .6em;text-transform:uppercase;letter-spacing:.17em;font-size:clamp(11px,1.1vw,15px);font-weight:700;color:#8d391d}
+#world #outage #crash strong{font:400 clamp(40px,6.2vw,101px)/1.04 FirstLight,Georgia,serif;letter-spacing:-.057em;margin:0}
+#crash em{font:inherit;color:#174f57;font-style:italic}
+#returnPoint{font-size:clamp(13px,1.14vw,18px);font-variant-numeric:tabular-nums;margin-top:1.15em;color:#264b51}
+#world #recovery{position:absolute;left:50%;bottom:10.5%;transform:translateX(-50%);display:flex;justify-content:center;align-items:center;gap:18px;pointer-events:auto;width:max-content;max-width:98%}
+#world #outage #recovery button{min-height:50px;padding:0 20px;display:inline-flex;gap:10px;align-items:center;justify-content:center;font-size:16px;font-weight:600;white-space:nowrap}
+#world #outage #resumeHere{border-radius:6px 26px 6px 26px;box-shadow:0 5px 22px #1e506728;background:linear-gradient(100deg,#0d4654,#146163);color:white}
+#world #outage #resumeHere:hover{background:#16444a}
+#resumeHere kbd{font-size:12px;border:1px solid #ffffff6e;border-radius:4px;line-height:1.3;padding:2px 5px}
+#world #outage #resumeAuto{color:#143843}
+#resumeAuto b{font:22px system-ui}
+.lost #controls #pilot,.lost #controls #auto,.lost #controls #retry,.lost #controls #where,.lost #world #story{visibility:hidden}
+.lost #controls{background:transparent}
+.lost #controls #transport{justify-content:flex-end}
+.lost #controls #replay{pointer-events:auto}
+.lost #world aside{opacity:.75}
+.lost #world:has([aria-expanded=true]) #outage{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .flight.lost #world #outage{animation:lossFade .8s ease both}
+ .lost #broken path:not(.loss){stroke-dasharray:140;animation:sever 1s ease both}
+ .lost #crash strong,.lost #returnPoint{animation:lossText .88s cubic-bezier(.2,.74,.26,1) both}
+ .lost #recovery{animation:lossFade .7s .1s ease both}
+ @keyframes lossText{from{opacity:0;translate:0 9px;filter:blur(3px)}to{opacity:1;translate:0;filter:blur(0)}}
+ @keyframes lossFade{from{opacity:0}to{opacity:1}}
+ @keyframes sever{from{stroke-dashoffset:140}to{stroke-dashoffset:0}}
+}
+@media(max-width:760px){
+ #world #outage #crash{top:38%}
+ #world #outage #crash strong{font-size:clamp(35px,9.6vw,56px)}
+ .lost #world aside:not(:has([aria-expanded=true])){width:104px;max-height:19vh;top:32px}
+ .lost #world aside:not(:has([aria-expanded=true])) #map{max-height:13vh}
+ .lost #world aside #readout{display:none}
+ #world #outage #why{font-size:10px}
+ #world #outage #returnPoint{font-size:12px}
+ #world #outage #recovery{bottom:12%;gap:5px}
+ #world #outage #recovery button{padding:0 14px;font-size:14px;min-height:46px}
+ #world #outage #resumeHere kbd{display:none}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #world #outage #crash{top:32%}
+ #world #outage #crash strong{font-size:clamp(30px,5.4vw,51px)}
+ #world #outage #why{font-size:10px}
+ #world #outage #broken{height:19px}
+ #world #outage #returnPoint{margin-top:6px;font-size:12px}
+ #world #outage #recovery{bottom:6%;gap:6px}
+ #world #outage #recovery button{min-height:40px;font-size:14px}
+ .lost #world aside:not(:has([aria-expanded=true])){width:120px;top:22px}
+ .lost #world aside:not(:has([aria-expanded=true])) #map{max-height:36vh}
+}
+
+/* The overview keeps its place when the local circuit recedes. */
+#atlas{width:96%;max-width:330px;margin:0 auto 1px;line-height:1.1}
+.atlasTitle,.atlasKey{display:flex;align-items:center;justify-content:space-between;color:#184954;font-size:12px;letter-spacing:.045em;font-weight:600;font-variant-numeric:tabular-nums}
+.flight #world aside #atlas #layer{width:auto;margin:0;font:inherit;letter-spacing:.08em}
+#world #layer::after{display:none}
+#modelMap{display:block;width:100%;height:clamp(18px,2.45vw,35px);margin-top:2px;overflow:visible}
+#modelMap .column{color:#8ca6ac}
+#modelMap .past{color:#0b7068}
+#modelMap .present{color:#ab4a1b}
+.atlasKey{font-size:11px;margin:1px 0 5px;letter-spacing:.015em;font-weight:500}
+.flight #world aside:not(:has([aria-expanded=true])) .atlasKey{display:none}
+.flight #world .circuit #diagram{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.flight #world .circuit #diagram:active{background:transparent}
+#world .circuit #map{transition:opacity .52s cubic-bezier(.2,.75,.3,1)}
+#world .circuit:not(:focus-within):has([aria-expanded=false]) #map.quiet{opacity:.38;transition-duration:1.42s}
+@media(hover:hover){
+ #world aside .circuit:hover #map.quiet{opacity:1!important;transition-duration:.3s!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #world .circuit #map{transition:none;opacity:1!important}
+}
+body.flight.lost #controls{background:none}
+body.flight.lost #world #meter{visibility:hidden}
+body.flight.lost #world aside{opacity:.8}
+@media(max-width:1050px){
+ .atlasTitle{font-size:11px}
+}
+@media(max-width:760px){
+ .atlasTitle{font-size:10px}
+ #modelMap{height:17px}
+ #world aside:has([aria-expanded=true]) #modelMap{height:26px}
+ #world aside:has([aria-expanded=true]) .atlasTitle{font-size:12px}
+}
+@media(max-height:760px) and (orientation:portrait){
+ body.flight #world:has(~#controls #pick:not([hidden])) #power{transform:none;top:auto;bottom:calc(var(--controls) + 90px)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body.flight #world{height:calc(100svh - 34px);min-height:227px;margin-top:-12px}
+ body.flight #world aside:not(:has([aria-expanded=true])) #map{max-height:42svh}
+ body.flight #world aside:has([aria-expanded=true]) #map{height:min(46svh,calc(100svh - 181px))}
+ body.flight #world aside:has([aria-expanded=true]) #modelMap{height:18px}
+ body.flight #controls{display:flex;justify-content:space-between;align-items:center;height:56px;flex-wrap:nowrap;gap:4px;--pad:max(14px,env(safe-area-inset-left))}
+ body.flight #controls #pick{transform:none;bottom:calc(100% + 53px);left:var(--pad);right:auto;max-width:34vw}
+ body.flight #world #power,body.flight #world:has(~#controls #pick:not([hidden])) #power{bottom:calc(var(--controls) + 7px);top:auto;transform:none}
+ body.flight #world #power .reserve{min-width:84px;width:84px;padding:5px}
+ body.flight #controls #branch button{min-width:clamp(49px,8vw,78px)}
+ .atlasTitle{font-size:10px}
+ #modelMap{height:18px}
+ #world #outage #recovery{bottom:3.5%}
+}
+@media(max-height:550px) and (orientation:landscape) and (max-width:760px){
+ body.flight #controls #transport{flex:0 0 auto;grid-column:auto}
+ body.flight #controls #place{font-size:13px}
+ body.flight #world #power{flex-wrap:nowrap}
+ body.flight #controls #pick{padding-inline:4px}
+ body.flight #controls #steering button{width:42px}
+ body.flight #world aside:not(:has([aria-expanded=true])) #map{max-height:36svh}
+ body.flight:not(.prologue) #world #story:not(.arrived) #sentence{display:none}
+ body.flight #world #model{min-height:40px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body.flight:has(#world){--controls:56px}
+}
+#map:has([data-mode=moving]){mask-image:linear-gradient(transparent 0%,black 9%,black 88%,transparent 100%)}
+#world .circuit #map:has([data-mode=moving]){overflow:hidden}
+#world #atlas{position:relative}
+#world #fullRoute{position:absolute;inset:-5px -3px -3px;width:calc(100% + 6px);min-height:34px;pointer-events:auto;cursor:pointer;z-index:2;touch-action:manipulation}
+.mapHot{display:inline-flex;gap:5px;align-items:center;color:#116c66;letter-spacing:0}
+.mapHot kbd,#returnFlight kbd{border:1px solid #48878577;padding:1px 4px;border-radius:4px;font:inherit;font-size:.9em}
+#atlas:hover .mapHot{text-decoration:underline}
+#world #courseView{position:absolute;inset:calc(var(--header) + 4px - (100svh - 100%)) 0 0;z-index:7;pointer-events:auto;background:linear-gradient(180deg,#fff 0%,#fdfefbf7 26%,#f7fdfcf2 100%);display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#world .transit{width:min(94%,640px);height:100%;display:grid;grid-template-rows:55px minmax(0,1fr) 76px;align-items:center;min-height:0;max-height:860px;font-variant-numeric:tabular-nums}
+#world .transitTop,#world .tripFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#123b4a;font-size:16px;font-weight:650}
+#flightModel{letter-spacing:-.021em}
+#world #circuitView{width:100%;height:100%;max-width:100%;display:block;font-family:"Segoe UI",Arial,sans-serif}
+#world .transit button{min-height:42px;padding:0 12px;font-size:14px;font-weight:600;pointer-events:auto;touch-action:manipulation}
+#world #returnFlight{color:#125d5b;display:flex;align-items:center;gap:10px}
+#world #watchPath{border-radius:24px;background:#143f4b;color:#fff;padding-inline:20px;min-width:110px}
+#coords{color:#9c3e19;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+#operation{display:block;font-size:clamp(16px,1.55vw,22px);font-weight:600;letter-spacing:-.035em}
+body.flight.tripOpen #world :is(#zone,aside,#story,#power,#outage,#warning,#meter),body.flight.tripOpen #controls{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ #courseView .transit{animation:arrive .29s ease-out both}
+}
+@media(pointer:coarse){
+ #returnFlight kbd,.mapHot kbd{display:none}
+}
+@media(max-width:760px){
+ .mapHot{font-size:9px}
+ #world .transit{width:98%;padding-inline:6px}
+ #world .transitTop{font-size:14px}
+ #world .transit button{font-size:13px}
+ #world #returnFlight{padding:0 4px}
+ #world #watchPath{min-width:92px;padding-inline:12px}
+}
+@media(orientation:landscape) and (max-height:604px){
+ #world .transit{width:min(96%,1050px);grid-template-rows:42px minmax(0,1fr) 53px}
+ #world #courseView{inset:14px 0 0}
+ #world .tripFoot>div{display:flex;gap:12px;align-items:baseline}
+ #world .transitTop{font-size:14px}
+ #world #watchPath{min-height:39px}
+ #world #operation{font-size:15px}
+}
+@media(max-width:360px){
+ .mapHot kbd{display:none}
+ #world .transitTop,#world #returnFlight{font-size:12px}
+ .mapHot{font-size:8px}
+}
+#world .transit button:focus-visible{outline:2px solid #05716a;outline-offset:-3px;border-radius:24px}
+#tripNote{font-weight:450;font-size:14px;line-height:1.38;color:#365461;margin-top:4px;letter-spacing:0}
+#world .transit .tripFoot{gap:16px}
+@media(min-height:605px){
+ #world #courseView .transit{grid-template-rows:55px minmax(0,1fr) 110px}
+}
+@media(max-width:540px) and (orientation:portrait){
+ #world #tripNote{font-size:13px}
+ #world #courseView .transit{grid-template-rows:55px minmax(0,1fr) 134px}
+}
+@media(max-height:604px) and (orientation:landscape){
+ #tripNote{display:none}
+}
+
+#regionHUD{width:fit-content;padding:3px 8px;border-radius:12px;margin:2px auto 0;background:#ffffffd9;font-size:12px;line-height:1.3;letter-spacing:.01em;font-weight:600;color:#204550;white-space:pre;transition:background .55s,color .55s}
+#world #regionHUD.met{color:#fff;background:#0c6c66}
+#world aside .circuit:not(:has([aria-expanded=true])) #map{filter:none}
+@media(max-width:760px),(max-height:550px){
+ #regionHUD{font-size:10px;margin-top:0;padding:3px 5px}
+}
+@media(orientation:landscape) and (max-height:440px){
+ #world aside:not(:has([aria-expanded=true])) #readout{display:none}
+}
+
+
+#world #openBay{pointer-events:auto;cursor:pointer;min-height:34px;color:#184f55;font-size:13px;letter-spacing:.014em;margin-left:14px;touch-action:manipulation}
+#world #openBay:before{content:'';display:inline-block;width:15px;height:8px;margin-right:6px;background:#216665;clip-path:polygon(0 100%,50% 0,100% 100%,50% 75%)}
+.flight.prologue #world #openBay{visibility:hidden}
+#story.arrived #openBay{display:none}
+body.docked #world :is(#zone,aside,#story,#power,#warning,#meter),body.docked #controls{visibility:hidden}
+body.docked #world #view{mask-image:linear-gradient(180deg,transparent 1%,#000 23%,#000 74%,transparent)}
+#world #bay{position:absolute;z-index:6;inset:0;pointer-events:auto;color:#143843;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(52px,9.8svh,160px) 7% 7svh;isolation:isolate;background:radial-gradient(ellipse 26% 4% at 50% 73%,#1a40432e,transparent 95%)}
+#bayHead{display:flex;justify-content:space-between;align-items:start;pointer-events:none}
+#bay button{min-height:46px;padding:0 17px;font-size:15px;pointer-events:auto;cursor:pointer;border-radius:28px;touch-action:manipulation}
+#bay #bayCount{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:#296561;white-space:pre}
+#bay #bayName{font:400 clamp(36px,5.8vw,76px)/1.18 FirstLight,Georgia,serif;letter-spacing:-.04em;margin:4px 0}
+#bay #cancelFlight{font-size:30px;line-height:1;background:#fff9;width:46px;padding:0}
+#bay #orbit{position:absolute;inset:0;touch-action:none;cursor:grab;z-index:-1}
+#bay #orbit:active{cursor:grabbing}
+#bay .deck{display:flex;align-items:center;justify-content:center;gap:24px}
+#bay .craftTabs{display:flex;gap:3px}
+#bay .craftTabs button[aria-pressed=true]{background:#fff;border:1px solid #518989;font-weight:650}
+#bay #spin{position:absolute;bottom:7svh;right:7%;font-size:17px;background:#fff8;min-width:44px;padding:0}
+#bay #flyNow{background:#123d48;color:white;padding-inline:24px;font-weight:650;min-width:165px}
+@media(max-width:760px){
+ #world #story #openBay{margin-left:7px;font-size:11.5px}
+ #openBay:before{display:none!important}
+ #world #story #model{font-size:11.5px}
+ #bay .deck{flex-direction:column;gap:8px}
+ #bay #spin{bottom:7svh}
+ #bay button{font-size:14px;padding-inline:12px}
+ #world #bay{padding-top:52px}
+}
+@media(max-width:365px){#world #story #openBay,#world #story #model{font-size:10.5px}}
+@media(orientation:landscape) and (max-height:550px){
+ #world #bay{padding:24px 4% 4svh}
+ #bay #spin{right:4%;bottom:4svh}
+ #bay .deck{flex-direction:row;gap:9px}
+ #bay #bayName{font-size:35px}
+ #bay #flyNow{padding-inline:16px;min-width:128px}
+ #bay button{padding-inline:10px;min-height:39px;font-size:13px}
+}
+@media(max-width:1050px){#openBay:before{display:none!important}}
+
+#forkRow{display:flex;align-items:center;gap:6px}
+#controls #bypassPick{background:#e1f1ed;border:1px solid #94c1bb;color:#124940;min-height:43px;padding:0 11px;font-size:14px;border-radius:13px;touch-action:manipulation}
+#controls #bypassPick[aria-pressed=true]{background:#0f6b61;color:white}
+#world #power .reserve{min-width:126px}
+#world #jet:not(:disabled):before{content:"↑ ";font-size:1.1em}
+#world #regionHUD{pointer-events:none}
+@media(max-width:1050px){
+ #controls #branch button{min-width:66px;font-size:13px;padding-inline:6px}
+ #controls #branch kbd{display:none}
+ #world #power .energyName{font-size:0}
+ #world #power .energyName:before{content:"Energy";font-size:11px}
+ #world #power .reserve{min-width:85px}
+}
+@media(max-width:760px){
+ #controls #branch button,#controls #bypassPick{min-width:55px;min-height:42px;padding-inline:7px;font-size:12.5px}
+ #controls #branch,#forkRow{gap:4px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body.flight #controls #pick{max-width:43vw}
+ body.flight #controls #branch button,body.flight #controls #bypassPick{min-width:clamp(45px,7vw,72px);padding-inline:5px;min-height:38px;font-size:12px}
+ body.flight #controls #pick #branch{gap:3px}
+ #world #power #jet:before{display:none}
+ #world #power .reserve{font-size:10px}
+}
+@media(max-height:550px) and (max-width:650px) and (orientation:landscape){
+ body.flight #controls #branch button,body.flight #controls #bypassPick{font-size:11.5px;min-width:42px}
+}
+
+.flight #world aside:not(:has([aria-expanded=true])) .circuit #map{filter:none}
+#world aside .circuit{contain:layout paint}
+#world #atlas{contain:layout}
+#world #bay #bayName{font-size:clamp(32px,5vw,66px);letter-spacing:-.035em}
+#world #bay .craftTabs button{font-size:13px;font-weight:600;letter-spacing:.05em}
+@media(max-width:430px){#world #bay .craftTabs button{font-size:12px;padding-inline:11px}}
+@media(max-width:365px){#world #story #openBay{margin-left:3px}}
+@media(max-height:480px) and (orientation:landscape){#world #bay #bayName{font-size:30px}}
+
+ #world #zone #widthInfo{font-size:13px;font-weight:570;color:#275662;letter-spacing:.015em;margin-top:5px;display:block}
+ #world #zone:has(#widthInfo:not([hidden])) #zone-name:after{display:none}
+ @media(max-height:550px),(max-width:760px){#world #zone #widthInfo{font-size:11px;margin-top:2px}}
+ #controls #place{font-variant-numeric:tabular-nums}
+</style>
+  
 <style>/* The top line doubles as a route. Destinations stay plain anchor links. */
 body #masthead{--night:#172b34;--cyan:#286480;--spark:#ae5014;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:0;margin:0 auto;width:min(91.6%,1530px);min-height:82px;height:82px;position:relative;z-index:4;background:none;border:0}
 body.studio #masthead{width:var(--width)}
@@ -84,7 +895,781 @@ body.flight{--header:82px;--controls:89px}
 @media(max-width:620px){#story.arrived #sentence.complete{font-size:clamp(21px,6.25vw,36px);width:93%}#story.arrived #ending{font-size:12.6vw}#scoreline{font-size:12px}}
 @media(max-height:500px){#story.arrived #sentence.complete{font-size:min(3.6vw,7vh)}#story.arrived #ending{font-size:min(11.5vw,19vh);margin-top:6px}#scoreline{margin-top:6px}}
 </style>
-<link rel="stylesheet" href="pulse.css?v=582d9ef6"></head>
+<style>/* Flight interface. One row above the field, one row below it, nothing over
+   the flight path. Loaded last. Uses new ids, so older rules do not apply. */
+body.flight:has(#world){
+ --margin:clamp(12px,3vmin,24px);--hud-gap:8px;--bar:52px;--radius:18px;
+ --left:calc(var(--margin) + env(safe-area-inset-left));--right:calc(var(--margin) + env(safe-area-inset-right));
+ --top:calc(var(--margin) + env(safe-area-inset-top));--bottom:calc(var(--margin) + env(safe-area-inset-bottom));
+ --next:calc(var(--top) + 44px + var(--hud-gap));--controls:calc(var(--bottom) + var(--bar))
+}
+body.flight #world #view{mask-image:none;position:relative;z-index:-1}
+body.flight #world::before{background:linear-gradient(180deg,#fff 2%,#ffffffde 13%,#ffffffa6 21%,#fff0 38%,#fff0 83%,#ffffffa8 93%,#fff 100%)}
+body.prologue #world :is(#chart,#cellbar,#hint,#tally,#streak,#zone,#model,#openBay,#meter),body.prologue #controls,body.prologue.dawn #controls{visibility:hidden}
+
+/* Map. Ink on the sky, no panel. */
+#chart{position:absolute;top:var(--next);right:var(--right);width:clamp(206px,17.4vw,272px);color:var(--ink);font:600 12px/1.2 'Segoe UI',system-ui,sans-serif;z-index:2}
+.chartTop{display:flex;align-items:baseline;justify-content:space-between}
+#chart #layerName,#chart #fullRoute{white-space:nowrap}
+#chart #layerName{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.09em;font-variant-numeric:tabular-nums}
+#pass{display:block;margin-top:3px;font-size:11px;font-weight:600;letter-spacing:.02em;color:#b8430f}#pass:empty{display:none}
+#chart #fullRoute{position:static;inset:auto;width:auto;height:auto;background:none;min-height:44px;min-width:44px;text-align:right;padding:0;font-size:12px;font-weight:600;color:var(--accent)}
+#fullRoute kbd{font:inherit;font-size:11px;border:1px solid var(--ring);border-radius:4px;padding:0 4px;margin-left:3px}
+.chartField{position:relative;height:clamp(230px,42vh,390px)}
+#fieldMap{display:block;width:100%;height:100%;opacity:0}
+#chart.wide #fieldMap{opacity:1}
+#mapSize{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;background:none}
+#mapSize:hover{background:none}
+.hills #mapSize{display:none}.hills #chart{pointer-events:none}.hills #chart #fullRoute{pointer-events:auto}
+#mapSize:focus-visible{outline-offset:-3px}
+#chart.wide{width:min(360px,88vw)}
+#chart.wide .chartField{height:min(64vh,580px);background:#fbfdfcf2;border-radius:16px;margin-top:8px}
+/* Score, in the voice of the quote it replaces. */
+#tally{position:absolute;left:var(--left);top:calc(var(--next) + 44px + var(--hud-gap));z-index:2;color:var(--ink);pointer-events:none}
+#score{font:400 clamp(30px,2.9vw,46px)/1 FirstLight,Georgia,serif;letter-spacing:-.045em;font-variant-numeric:lining-nums tabular-nums}
+/* The name of the place behind a portal, in the white light on the way in. */
+#passage{position:absolute;inset:0;z-index:3;margin:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;pointer-events:none;color:var(--ink);opacity:0;padding:0 var(--pad)}
+#passage strong{font:400 clamp(34px,4.6vw,68px)/1 FirstLight,Georgia,serif;letter-spacing:-.035em}#passage span{font-size:15px;color:var(--soft);max-width:34ch}
+#streak{--heat:0;transform-origin:50% 50%;position:absolute;left:50%;top:25.5%;transform:translateX(-50%);z-index:2;pointer-events:none;color:var(--ink);font:400 clamp(19px,1.9vw,29px)/1.1 FirstLight,Georgia,serif;letter-spacing:-.03em;white-space:nowrap;text-shadow:0 0 14px #fffc}
+/* The sentence hangs in the sky while the ship launches, then passes overhead. */
+body.launching:not(.paused,.docked,.tripOpen,.lost) #world #story,body.launching.flight:not(.paused,.docked,.tripOpen,.lost) #world #story:not(.arrived){visibility:visible;z-index:6}
+.launching #world :is(#model,#openBay,#zone,#tally,#streak,#chart,#cellbar,#hint,#meter),.launching #controls{opacity:0}
+/* What cannot be seen cannot be pressed. The thumbs already steer. */
+body.launching :is(#controls,#cellbar,#chart,#story) :is(button,select){pointer-events:none!important}
+.aloft #world :is(#model,#openBay,#zone,#tally,#chart,#cellbar,#hint),.aloft #controls{transition:opacity .6s ease .45s}
+.flight.dawn #world #sentence,.flight.launching #world #sentence{transform:var(--sky,none);transition:transform 1.5s cubic-bezier(.45,0,.15,1)}
+.flight.aloft #world #story:not(.arrived) #sentence{transform:var(--past,none);opacity:0;transition:transform .85s cubic-bezier(.6,0,.9,.5),opacity .8s ease-in}
+.flight.aloft.settled #world #story:not(.arrived) #sentence{display:none}
+
+/* Bottom row */
+body.flight #controls{display:flex;justify-content:flex-end;gap:0;margin-top:calc(0px - var(--controls));height:var(--controls);padding:0 var(--right) var(--bottom) var(--left)}
+body.flight #controls #where{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.flight #controls #transport{gap:var(--hud-gap);color:var(--ink)}
+#mode{min-width:92px;padding:0 6px;font-weight:600;font-size:14px;color:var(--ink)}
+.flight #world #meter{display:none}
+#cellbar{position:absolute;left:var(--left);bottom:var(--bottom);width:min(29vw,360px);height:var(--bar);display:flex;align-items:center;gap:var(--hud-gap);font:600 13px/1.2 'Segoe UI',system-ui,sans-serif;color:var(--ink);z-index:2}
+#cellbar .reserve{flex:1}
+#cellbar #level{float:right;font-variant-numeric:tabular-nums}
+#cellbar #fuel{position:relative;height:7px;margin-top:6px;border-radius:4px;background:var(--line);overflow:hidden}
+/* Above this mark the energy can go into boost and jumps. */
+#cellbar #fuel::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff}
+#cellbar #fill{height:100%;background:var(--accent);transform-origin:left;border-radius:4px}
+#cellbar[data-state=low] #fill{background:#c2410f}
+#cellbar[data-state=low] #level{color:#a6330a}
+#cellbar #jet{min-width:84px;min-height:calc(var(--bar) - 8px);padding:0 8px;border-radius:14px;background:var(--ink);color:#fff;font-size:14px;font-weight:650}
+#cellbar #jet:disabled{background:var(--line);color:var(--soft)}
+#cellbar[data-state=surge] #jet{background:#c2410f;color:#fff}
+#cellbar #sound{width:calc(var(--bar) - 8px);min-width:0;min-height:0;height:calc(var(--bar) - 8px);display:grid;place-items:center;border-radius:50%;color:var(--ink)}
+#cellbar #sound:hover{background:#fff9}
+#cellbar #whole{width:calc(var(--bar) - 8px);min-width:0;min-height:0;height:calc(var(--bar) - 8px);display:grid;place-items:center;border-radius:50%;color:var(--ink)}#cellbar #whole[hidden]{display:none}
+:root:not(:fullscreen) #whole .shrink,:fullscreen #whole .grow{display:none}
+#sound[aria-pressed=true] .silent,#sound[aria-pressed=false] .waves{display:none}
+#hint{position:absolute;left:50%;bottom:calc(var(--controls) + var(--hud-gap));transform:translateX(-50%);max-width:92%;width:max-content;padding:8px 15px;border-radius:19px;background:#ffffffeb;color:var(--ink);font:600 14px/1.35 'Segoe UI',system-ui,sans-serif;text-align:center;pointer-events:none;z-index:2}
+body.flight #world #warning{bottom:calc(var(--controls) + var(--hud-gap));background:#a6330a;color:#fff;border-radius:19px;font-weight:600;padding:8px 15px;z-index:3}
+#world:has(#warning:not([hidden])) #hint{visibility:hidden}
+body.flight #controls #pick{inset:auto var(--right) var(--bottom) var(--left);margin:auto;transform:none;width:34vw;max-width:480px;padding:4px;border:0;border-radius:var(--radius)}
+#controls #deadline{position:absolute;inset:auto 14px 1px;margin:0}
+#controls #branch{flex:1;flex-wrap:wrap}
+body.flight #controls #branch button{flex:1 0 44px;min-width:44px;padding-inline:2px}
+body.flight #controls #bypassPick{min-width:24%;padding-inline:4px}
+body.flight #controls #pick button{min-height:44px;border-radius:14px}
+/* Six ways fit in one row on every phone. */
+body.flight #controls #pick:has(#branch button:nth-of-type(5):not([hidden])) #branch button{min-width:35px;flex-basis:35px;font-size:13px}
+body.flight #controls #pick:has(#branch button:nth-of-type(5):not([hidden])) #bypassPick{min-width:64px;flex-basis:64px}
+body.flight #controls #pick #prompt{display:none}
+.docked #world :is(#chart,#cellbar,#hint,#zone,#tally,#streak),.lost #world :is(#hint,#cellbar){visibility:hidden}
+.lost #world #chart{opacity:.7}
+#world:has(.arrived) :is(#chart,#cellbar,#hint,#tally,#streak){visibility:hidden}
+
+#world:has(#chart.wide) :is(#hint,#warning){visibility:hidden}
+@media(max-width:760px),(max-height:550px){#world:has(#chart.wide) :is(#story,#zone,#cellbar){visibility:hidden}body:has(#chart.wide) #controls #pilot{visibility:hidden}}
+body.flight #world #zone{top:var(--next)}
+body.flight #world #story :is(#model,#openBay){min-height:44px}
+@media(max-width:1050px){#chart{width:196px}#cellbar{font-size:12px}}
+@media(max-width:860px),(max-height:550px){
+ body.flight.aloft:not(.paused,.lost) #masthead :is(h1,nav){display:none}
+ #chart #layerName,#chart #fullRoute{font-size:11px;letter-spacing:.02em}
+ #fullRoute kbd{display:none}
+ body.flight{--map-w:136px;--map-h:clamp(120px,21svh,176px)}
+ #chart{width:var(--map-w)}.chartField{height:var(--map-h)}
+ #tally{top:var(--top);line-height:44px}
+ #world #returnFlight{padding:0 13px}
+ #hint,body.flight #world #warning{inset:max(45%,var(--next) + 44px + var(--map-h) + var(--hud-gap)) auto auto 50%;transform:translateX(-50%);max-width:92%;width:max-content;font-size:13px}
+}
+/* Small screens: only Auto and Menu stand on a plate, one in each top corner.
+   Everything else is text on the view. A finger can press a little beside them. */
+@media(orientation:portrait) and (max-width:860px),(max-width:860px) and (min-height:551px),(max-height:550px) and (orientation:landscape){
+ body.flight:has(#world){--bar:40px}
+ body.flight #masthead #menuOpen{min-height:var(--bar);min-width:96px;justify-content:center}
+ body.flight #controls:not(.finished) #transport{position:absolute;left:var(--left);width:auto;bottom:calc(100svh - var(--top) - 22px - var(--bar)/2)}
+ body.flight #controls:not(.finished) #transport #auto{min-width:96px}
+ /* Motion is a switch in the menu. */
+ body.flight #controls #tilt{display:none}
+ body.flight #world #tally{top:var(--next);min-width:96px;text-align:center;line-height:1}
+ #world #tally #score{font-size:26px}
+ body.flight #controls #transport button{padding-inline:13px}
+ #world #cellbar{gap:8px}
+ #cellbar button,#controls #transport button,#masthead #menuOpen{position:relative}
+ #cellbar button::after,#controls #transport button::after,#masthead #menuOpen::after{content:"";position:absolute;inset:-4px 0}
+ #cellbar button::after{inset:-7px 0}
+}
+@media(orientation:portrait),(max-width:860px) and (min-height:551px){
+ #cellbar{right:var(--right);width:auto}
+ #world #cellbar #whole{display:none}
+ body.flight #controls #pick{bottom:calc(var(--bottom) + var(--bar) + var(--hud-gap));width:auto;max-width:none}
+}
+@media(max-width:860px) and (min-height:551px),(orientation:portrait) and (max-width:860px){
+ body.flight #world #zone{top:calc(var(--next) + 34px);left:var(--left);transform:none;align-items:start;text-align:left;max-width:calc(100% - var(--left) - var(--right) - var(--map-w) - var(--hud-gap))}
+ #world #zone #widthInfo{font-size:13px;line-height:1.3}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body.flight{--energy:clamp(212px,27vw,244px)}
+ #score{font-size:26px}
+ body.flight #world #zone{top:var(--top);max-width:36%;text-align:center}
+ #world #zone #widthInfo,.fly #world #cellbar #sound,:fullscreen .fly #world #cellbar #whole{display:none}
+ .chartField{height:min(39svh,176px,100svh - var(--next) - 44px - var(--bottom) - var(--bar) - var(--hud-gap))}
+ #cellbar{width:var(--energy)}
+ #cellbar #jet{min-width:64px;padding:0 6px;font-size:13px}
+ body.flight #controls #pick{left:auto;right:var(--right);width:auto;max-width:none}
+ #hint,body.flight #world #warning{top:34%;max-width:40%;font-size:12px;padding:5px 12px}
+ body.fly #world:has(#hint:not([hidden])) #streak{visibility:hidden}
+}
+@media(prefers-reduced-motion:reduce){#chart *{transition:none}}
+/* The canvas holds focus for the whole flight. Its ring would frame the game. */
+body.flight #world #view:focus-visible{outline:none}
+/* Keys, a mouse drag, or a finger held on one side. No arrows on screen. */
+body.flight #controls #steering{display:none}
+/* The start card on phones. */
+#world #turn{top:auto;bottom:calc(var(--controls) + 10px);gap:12px;font-size:15px}
+#world #turn[hidden]{display:none}
+#turn>div{display:flex;flex-direction:column;gap:8px}
+#world #turn button{margin:0;min-height:50px;padding:0 28px;font-size:16px;font-weight:600}
+#world #turn #upright{background:none;border-color:transparent;min-height:44px;font-size:15px}
+#world #turn #sideways{background:var(--ink);border-color:var(--ink);color:#fff}
+#world #turn #sideways[hidden]{display:none}
+@media(max-height:620px) and (orientation:portrait){#turn>svg{display:none}}
+@media(max-height:550px) and (orientation:landscape){#world #turn{bottom:18px;max-width:none;flex-direction:row;justify-content:center;gap:14px}#turn>div{flex-direction:row}#turn>svg{display:none}#world #turn button{min-height:46px}}
+#controls #tilt[aria-pressed=true]{color:var(--accent)}
+.lost #controls #tilt{visibility:hidden}
+/* Ship and model stand in the menu. A small screen shows them only there. */
+@media(pointer:coarse),(max-width:860px),(max-height:550px){#world #story :is(#model,#openBay){display:none}}
+/* Touch. The field is the whole screen and the site header floats over it. In
+   flight the header leaves, the page stops scrolling and only buttons take taps. */
+@media(pointer:coarse){
+ body.studio #masthead{position:absolute;top:0;left:0;right:0;z-index:5;margin:0 auto}
+ html:has(body.fly),body.fly{overflow:hidden;overscroll-behavior:none}
+ #masthead :is(h1,nav){transition:opacity .3s}
+ body.fly #masthead,.fly #masthead :is(a,h1,nav){pointer-events:none}
+ .fly #masthead :is(h1,nav){opacity:0;visibility:hidden}
+ body.flight:is(.tripOpen,.docked) #masthead{opacity:0;pointer-events:none}
+ body.flight #world #courseView{inset:0}
+ body.fly #world,body.fly #controls{touch-action:none;user-select:none;-webkit-user-select:none}
+ #mapSize{display:none}
+ #world :is(#chart,#cellbar,#zone,#tally,#hint),#controls #transport{pointer-events:none}
+ #world :is(#chart #fullRoute,#cellbar button),#controls #transport :is(button,select){pointer-events:auto}
+ body.fly :is(#mode,#replay){display:none}
+}
+/* While the phone turns or fills the screen: the last picture, uncut and still. */
+body.shifting #view{object-fit:cover}
+body.shifting :is(#world>:not(#view),#controls,#masthead){opacity:0;transition:none}
+/* Out of flight a swipe over the scene scrolls the page. */
+@media(pointer:coarse){body:not(.fly) #world #view{touch-action:pan-y}}
+@media(max-width:600px){#world:has(#chart.wide) #tally{opacity:0}}
+@media(orientation:portrait) and (max-width:700px) and (max-height:600px){#world:has(#streak:not(:empty)) #widthInfo{visibility:hidden}}
+@media(orientation:portrait) and (max-width:860px){#streak{left:var(--left);transform:none;top:37.5%;font-size:19px;white-space:normal;max-width:calc(100% - var(--left) - var(--right) - var(--map-w) - var(--hud-gap))}}
+body.flight.misted:not(.docked) #world::before{display:none}
+/* Crash screen. Three ways on, all of one shape. The menu holds the rest. */
+#world #outage #recovery{gap:12px}
+#world #outage #recovery button{min-height:52px;padding:0 24px;border-radius:26px;background:#ffffffe6;color:var(--ink);box-shadow:0 3px 18px var(--shade)}
+#world #outage #recovery button:hover{background:#fff;text-decoration:none;box-shadow:0 0 0 2px var(--ring),0 3px 18px var(--shade)}
+#world #outage #recovery #resumeHere,#world #outage #recovery #resumeHere:hover{border-radius:26px;background:linear-gradient(145deg,var(--deep),var(--accent));color:#fff}
+#recovery svg{flex:none}
+@media(pointer:coarse){
+ #world #outage #resumeHere kbd{display:none}
+}
+@media(max-width:760px){#resumeAuto b{display:none}#world #outage #recovery{gap:10px}#world #outage #recovery button{padding:0 18px;font-size:15px}#world #outage #why{font-size:11px;line-height:1.35;padding:0 24px}}
+@media(max-width:380px){#world #outage #recovery{gap:7px}#world #outage #recovery button{padding:0 13px;gap:7px;font-size:14px}}
+@media(max-height:550px) and (orientation:landscape){#world #outage #why{font-size:11px}#world #outage #crash{top:calc(50% - 6px)}#world #outage #recovery{bottom:14px}#world #outage #recovery button{min-height:46px;font-size:15px}}
+/* On a phone the message has the screen to itself. */
+@media(pointer:coarse),(max-width:760px),(max-height:550px){.lost #world :is(#chart,#tally){visibility:hidden}}
+
+/* Enter the flight. */
+.flight #world #launch .enter{top:70%;display:inline-flex;align-items:center;gap:13px;padding:15px 32px 15px 24px;border-radius:40px;background:var(--ink);color:#fff;font-size:clamp(19px,1.55vw,25px);font-weight:600;letter-spacing:-.01em;box-shadow:0 8px 26px var(--shade);transition:background .2s,transform .25s cubic-bezier(.2,.75,.2,1)}
+#enterShip{display:grid;width:1.75em;height:1.75em;transition:transform .35s cubic-bezier(.2,.75,.2,1)}
+.enter svg{width:100%;height:100%}
+.flight #world #launch:is(:hover,:focus-visible) .enter{background:var(--accent);transform:translateY(-2px)}
+#launch:is(:hover,:focus-visible) #enterShip{transform:translateY(-4px)}
+@media(max-height:620px){.flight #world #launch .enter{font-size:17px;padding:11px 24px 11px 18px}}
+
+/* Pause. In flight only the pause button, Auto and Boost are on screen. The
+   rest waits in this menu. */
+#controls:not(.finished) :is(#mode,#replay){display:none}
+#controls #run{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 19px 0 15px;border-radius:24px;background:#ffffffc4;color:var(--ink);font-size:15px;font-weight:650;order:3}
+#controls #run:hover{background:#fff;text-decoration:none}
+#controls #run[hidden]{display:none}
+#controls.finished #run{order:0}
+#run svg{flex:none}#run .go,#run:not([data-does=pause]) .bars{display:none}#run:not([data-does=pause]) .go{display:inline}
+.paused #world :is(#story,#zone,#chart,#cellbar,#hint,#warning,#tally,#streak),.paused #controls{visibility:hidden}
+:is(.docked,.tripOpen) :is(#world #menu,#menuOpen){visibility:hidden}
+/* One unit, --m, sets every size and gap of the menu, so it keeps its shape on
+   any screen. It is about 1 px on a phone and follows the free width or height,
+   whichever is smaller. svh, because vh on a phone counts the strip behind the
+   address bar. */
+#world #menu{--head:calc(92px*var(--ui,1));--wide:600;--m:clamp(.74px,min(100vw/900,(100svh - var(--head))/665),2.4px);--gap:clamp(14px,(100svh - var(--head))*.05,58*var(--m));
+ position:fixed;inset:0;z-index:4;box-sizing:border-box;display:grid;grid-template-columns:min(100%,var(--wide)*var(--m));justify-content:center;align-content:safe center;gap:var(--gap);
+ padding:var(--head) 24px max(20px,30*var(--m));overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;
+ color:var(--ink);font:600 calc(15*var(--m))/1.25 'Segoe UI',system-ui,sans-serif;text-align:center;background:linear-gradient(180deg,#fffffff2,#ffffffb8 34%,#ffffffa6);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+#world #menu{font-size:max(13px,15*var(--m))}
+#world #menu[hidden]{display:none}
+#menu button{border-radius:calc(20*var(--m));font:inherit;color:inherit;touch-action:manipulation;transition:background .16s,box-shadow .16s,transform .2s}
+#menu button:hover{text-decoration:none}
+#menu button:focus-visible{outline:3px solid #d97c17;outline-offset:3px}
+#menu small{display:block;font-size:max(11.5px,12.5*var(--m));font-weight:500;color:var(--soft)}
+.menuPlay{display:grid;justify-items:center;gap:calc(22*var(--m))}
+.menuPlay p{margin:0}
+.menuPlay strong{display:block;font:400 max(23px,33*var(--m))/1.1 FirstLight,Georgia,serif;letter-spacing:-.035em}
+.menuLine{display:flex;align-items:center;justify-content:center;gap:0 1em;flex-wrap:wrap;text-wrap:balance;margin-top:calc(7*var(--m));font-size:max(12.5px,14*var(--m));font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums}
+#menu #resume{width:calc(112*var(--m));height:calc(112*var(--m));margin:calc(9*var(--m));border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--deep),var(--accent));box-shadow:0 calc(12*var(--m)) calc(34*var(--m)) var(--shade),0 0 0 calc(9*var(--m)) #ffffffa6}
+#menu #resume svg{width:46%;height:46%}
+#menu #resume:hover{transform:scale(1.05);background:linear-gradient(145deg,var(--deep),var(--accent))}
+#menu #resume:active{transform:scale(.97)}
+/* Four round choices. No boxes: the space between them keeps them apart. */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(12*var(--m))}
+#menu .tiles button{display:grid;justify-items:center;align-content:start;padding:0;background:none}
+#menu .tiles button>:first-child{box-sizing:border-box;width:calc(60*var(--m));height:calc(60*var(--m));padding:calc(17*var(--m));margin-bottom:calc(10*var(--m));border-radius:50%;background:#fff;color:var(--accent);box-shadow:0 calc(5*var(--m)) calc(20*var(--m)) var(--shade);transition:box-shadow .16s,transform .2s cubic-bezier(.2,.75,.2,1)}
+#menu .tiles button>#shipIcon{display:grid;padding:calc(14*var(--m))}
+#shipIcon svg{width:100%;height:100%;display:block}
+#menu .tiles button:hover>:first-child{transform:translateY(calc(-3*var(--m)));box-shadow:0 0 0 2px var(--ring),0 calc(8*var(--m)) calc(24*var(--m)) var(--shade)}
+#menu .tiles button:active>:first-child{transform:scale(.95)}
+.tiles b{font-weight:650;font-size:max(13.5px,15.5*var(--m));line-height:1.25}
+#menu .tiles small{margin-top:calc(2*var(--m));line-height:1.2;text-wrap:balance}
+@media(min-height:551px){
+ #world #menu:has(#zen:not([hidden])){row-gap:clamp(9px,2svh,24px);padding-bottom:12px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #world #menu:has(#zen:not([hidden])){row-gap:5px;padding-bottom:8px}
+ #menu:has(#zen:not([hidden])) .menuPlay{grid-row:1/6}
+}
+#zen:not([hidden]){display:flex;align-items:center;justify-content:center;gap:3px;font-size:max(12px,14*var(--m));color:var(--soft)}
+#zen span{padding-right:8px}
+#zen.multi span{display:none}
+#menu #zen.multi button{padding:3px 1px;flex:1;min-width:0;line-height:1.18}
+@media(max-width:385px),(max-height:440px) and (max-width:755px){
+ #menu #zen.multi button{font-size:11px;letter-spacing:-.2px}
+}
+#menu #zen button{background:#ebf3f6;color:var(--ink);min-height:44px;padding:4px max(9px,18*var(--m));white-space:nowrap}
+#menu #zen button:hover{background:#d6eaf1}
+#menu #zen button[aria-pressed=true]{background:var(--accent);color:white}
+@media(max-width:470px),(orientation:landscape) and (max-width:775px){
+ #zen span{display:none}
+ #menu #zen button{padding-inline:7px;font-size:12px}
+}
+#speeds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:calc(24*var(--m));background:var(--line)}
+#menu #speeds button{min-height:max(44px,46*var(--m));padding:4px}
+#menu #speeds button:hover{background:#ffffff8c}
+#menu #speeds button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:0 2px 10px var(--line)}
+/* Switches, and a volume for music and effects. */
+.switches{display:flex;justify-content:center;gap:calc(44*var(--m))}
+#menu :is(.switches,#mix) button{display:inline-flex;align-items:center;justify-content:space-between;gap:calc(13*var(--m));min-height:max(44px,46*var(--m));padding:0 2px;white-space:nowrap}
+#menu .switches button[hidden]{display:none}
+#menu :is(.switches,#mix) i{position:relative;flex:none;width:calc(46*var(--m));height:calc(27*var(--m));border-radius:calc(14*var(--m));background:var(--off);transition:background .18s}
+#menu :is(.switches,#mix) i:after{content:"";position:absolute;top:calc(3*var(--m));left:calc(3*var(--m));width:calc(21*var(--m));height:calc(21*var(--m));border-radius:50%;background:#fff;transition:transform .18s cubic-bezier(.3,.7,.3,1)}
+#menu :is(.switches,#mix) [aria-checked=true] i{background:var(--accent)}
+#menu :is(.switches,#mix) [aria-checked=true] i:after{transform:translateX(calc(19*var(--m)))}
+#mix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(6*var(--m)) calc(48*var(--m))}
+#mix[hidden]{display:none}
+#mix>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:calc(20*var(--m))}
+#mix input{--knob:max(22px,23*var(--m));--bar:max(5px,5*var(--m));-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:44px;margin:0;background:none;cursor:pointer;touch-action:none}
+#mix input::-webkit-slider-runnable-track{height:var(--bar);border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--v),var(--line) var(--v))}
+#mix input::-moz-range-track{height:var(--bar);border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--v),var(--line) var(--v))}
+#mix input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--knob);height:var(--knob);margin-top:calc((var(--bar) - var(--knob))/2);border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 2px 8px var(--line)}
+#mix input::-moz-range-thumb{box-sizing:border-box;width:var(--knob);height:var(--knob);border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 2px 8px var(--line)}
+#mix input:focus-visible{outline:3px solid #d97c17;outline-offset:-4px;border-radius:14px}
+#mix input.off{opacity:.45}
+@media(prefers-reduced-motion:no-preference){
+ #world #menu:not([hidden]){animation:lossFade .16s ease-out both}
+ #menu:not([hidden]) #resume{animation:popIn .3s cubic-bezier(.2,1.25,.4,1) both}
+ @keyframes popIn{from{scale:.72}to{scale:1}}
+}
+/* Upright: one column. The switches stand over their names. */
+@media(max-width:860px) and (min-height:551px),(max-width:860px) and (orientation:portrait){
+ #world #menu{--head:108px;--wide:380;--m:clamp(.74px,min(100vw/412,(100svh - var(--head))/695),1.6px);--gap:clamp(13px,(100svh - var(--head))*.046,46*var(--m))}
+ .menuPlay{gap:calc(16*var(--m))}
+ .tiles{gap:calc(6*var(--m))}
+ #mix{grid-template-columns:minmax(0,1fr);gap:calc(2*var(--m))}
+ #menu #mix button{min-width:calc(124*var(--m))}
+ .switches{justify-content:space-around;gap:0}
+ #menu .switches button{flex:1 1 0;flex-direction:column-reverse;justify-content:flex-end;gap:calc(8*var(--m));font-size:max(12.5px,13.5*var(--m))}
+}
+/* Short upright screens: the play button stands beside its text. */
+@media(max-width:860px) and (max-height:700px) and (orientation:portrait){
+ #world #menu{--m:clamp(.74px,min(100vw/412,(100svh - var(--head))/550),1.6px)}
+ .menuPlay{grid-template-columns:auto auto;justify-content:center;align-items:center;text-align:left;gap:calc(20*var(--m))}
+ #menu #resume{width:calc(78*var(--m));height:calc(78*var(--m));margin:calc(7*var(--m));box-shadow:0 calc(8*var(--m)) calc(22*var(--m)) var(--shade),0 0 0 calc(7*var(--m)) #ffffffa6}
+}
+/* On its side: play on the left, choices on the right, in the middle of the screen. */
+@media(max-height:550px) and (orientation:landscape){
+ #world #menu{--head:60px;--m:clamp(.7px,min(100vw/844,(100svh - var(--head))/312),1.3px);--gap:clamp(8px,(100svh - var(--head))*.05,22*var(--m));
+  grid-template-columns:calc(186*var(--m)) minmax(0,calc(500*var(--m)));column-gap:calc(48*var(--m));padding-bottom:max(12px,14*var(--m))}
+ .menuPlay{grid-row:1/5;align-self:center;gap:calc(12*var(--m))}
+ #menu #resume{width:calc(100*var(--m));height:calc(100*var(--m))}
+ .menuPlay strong{font-size:max(21px,26*var(--m))}
+ #menu .tiles button>:first-child{width:calc(50*var(--m));height:calc(50*var(--m));padding:calc(14*var(--m));margin-bottom:calc(6*var(--m))}
+ #menu .tiles button>#shipIcon{padding:calc(12*var(--m))}
+ #menu #speeds button{min-height:44px}
+ #world #menu{font-size:max(12.5px,14*var(--m))}#menu small{font-size:max(11px,11.5*var(--m))}
+ #mix{gap:0 calc(26*var(--m))}#mix>div{gap:calc(12*var(--m))}
+ .switches{justify-content:space-between;gap:0}
+ #menu :is(.switches,#mix) button{gap:calc(9*var(--m));min-height:44px}
+ #menu :is(.switches,#mix) i{width:calc(42*var(--m));height:calc(25*var(--m))}
+ #menu :is(.switches,#mix) i:after{width:calc(19*var(--m));height:calc(19*var(--m))}
+ #menu :is(.switches,#mix) [aria-checked=true] i:after{transform:translateX(calc(17*var(--m)))}
+}
+@media(max-height:330px) and (orientation:landscape){#menu small{display:none}#world #menu{--head:54px;--gap:7px;padding-bottom:9px}#speeds{padding:2px}#menu .tiles button>:first-child{margin-bottom:3px}}
+/* A low window on a PC. */
+@media(min-width:861px) and (min-height:551px) and (max-height:700px){#world #menu{--gap:16px;padding-bottom:14px}.menuPlay{gap:calc(12*var(--m))}#menu #resume{width:calc(96*var(--m));height:calc(96*var(--m))}}
+/* What happens in the part you paused in. Only where there is room for it. */
+#menuWhy{display:none;margin:0 auto;max-width:44ch;font-size:max(13px,14*var(--m));font-weight:450;line-height:1.45;color:var(--soft);text-wrap:balance}
+#menuWhy b{display:block;margin-bottom:.25em;font-weight:650;color:var(--accent)}
+@media(min-height:860px){#menuWhy{display:block}#world #menu{--m:clamp(.74px,min(100vw/900,(100svh - var(--head))/760),2.4px)}}
+@media(min-height:860px) and (max-width:860px){#world #menu{--m:clamp(.74px,min(100vw/412,(100svh - var(--head))/830),1.6px)}}
+/* One menu for the site and the game. Its button ends the top line, and stays
+   in that place in flight, after a crash and while the menu is open. */
+#masthead #menuOpen{flex:none;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 18px 0 14px;border-radius:var(--radius);background:var(--ink);color:#fff;font:650 15px/1.1 'Segoe UI',system-ui,sans-serif;text-align:left;touch-action:manipulation;transition:background .16s}
+#masthead #menuOpen[hidden]{display:none}
+@media(min-width:861px){body.flight #masthead nav{margin-left:auto}#masthead #menuOpen{margin-left:12px}}
+#masthead #menuOpen:hover{background:var(--accent);text-decoration:none}
+#menuOpen:focus-visible{outline:3px solid #d97c17;outline-offset:3px}
+#menuOpen svg{flex:none}#menuOpen .cross,#menuOpen[aria-expanded=true] .lines{display:none}#menuOpen[aria-expanded=true] .cross{display:inline}
+#menuOpen small{display:none;margin-top:1px;font-size:11px;font-weight:500;color:#cfe0e2;white-space:nowrap}
+.newMenu #menuOpen[aria-expanded=false] small{display:block}
+@media(max-width:860px){
+ #masthead #menuOpen{order:2;font-size:14px;padding:0 15px 0 12px}
+ body #masthead nav{order:3}
+}
+@media(pointer:coarse){
+ .fly #masthead #menuOpen{pointer-events:auto;background:#ffffffd9;color:var(--ink);box-shadow:0 1px 10px var(--shade)}
+ .fly #menuOpen small{color:var(--soft)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body.flight #masthead,body.studio #masthead{height:60px;min-height:60px;padding:0}
+}
+@media(max-height:550px) and (orientation:landscape) and (min-width:540px){
+ #masthead #menuOpen{order:3;margin-left:8px}
+ body #masthead nav{order:2;margin-left:auto}
+ #world #outage #broken{display:none}
+}
+@media(max-width:374px) and (orientation:portrait){#world #outage #why{letter-spacing:.05em;padding:0 14px}}
+#world #outage #far{margin-top:.5em;padding:0 14px;text-wrap:balance;font:500 14px/1.3 'Segoe UI',system-ui,sans-serif;color:var(--soft);font-variant-numeric:tabular-nums}
+#world #outage #far:empty{display:none}
+.lost #far{animation:lossText .7s 1.5s both ease}
+@media(prefers-reduced-motion:reduce){.lost #far{animation:none}}
+/* The pause button on a phone is a round icon, away from both thumbs. */
+@media(pointer:coarse){#controls #run{background:#ffffffd9;order:0;box-shadow:0 1px 10px var(--shade)}}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:550px){.fly #controls #transport #run{padding:0 15px 0 11px;margin-right:4px;font-size:14px;gap:6px}}
+
+/* Energy. The bar is a battery in ten cells. It flashes red before it is empty. */
+#cellbar #fuel{height:11px;border-radius:3px;background:none;-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(10% - 3px),#0000 calc(10% - 3px) 10%);mask:repeating-linear-gradient(90deg,#000 0 calc(10% - 3px),#0000 calc(10% - 3px) 10%);background:var(--line)}
+#cellbar #fill{border-radius:0}
+#cellbar:is([data-state=low],[data-state=empty]) #fuel{background:color-mix(in srgb,var(--line),#d8330a calc(var(--alarm,0)*75%))}
+#cellbar:is([data-state=low],[data-state=empty]) #fill{background:color-mix(in srgb,#ff8a5c,#d32c06 calc(var(--alarm,0)*100%))}
+#cellbar:is([data-state=low],[data-state=empty]) .reserve{color:#a6330a;font-weight:700}
+#cellbar[data-state=empty] #level{color:#a6330a}
+/* On a phone the gauge stands on the dark floor. */
+@media(pointer:coarse){#cellbar:is([data-state=low],[data-state=empty]) .reserve{border-radius:3px;background:#ffffffe0;box-shadow:0 0 0 5px #ffffffe0}}
+
+/* Crash screen. The neurons you activated light up one after another. */
+#neurons{margin-top:.9em}
+#cells{display:flex;justify-content:center;align-items:center;gap:7px;margin:0 auto 9px;width:max-content;max-width:92%;flex-wrap:wrap}
+#cells[hidden]{display:none}
+#cells i{width:11px;height:11px;border-radius:50%;color:#e08a1e;background:radial-gradient(circle at 38% 34%,#fff 0 12%,currentColor 58%);box-shadow:0 0 9px 1px color-mix(in srgb,currentColor 62%,#0000)}
+#cells i.minus{color:#1f86cc}
+#world #outage #fired{display:block;margin:0;font:400 clamp(20px,1.95vw,31px)/1.15 FirstLight,Georgia,serif;letter-spacing:-.03em;color:var(--ink);text-transform:none}
+#world #outage #crash #returnPoint{margin-top:.55em}
+@media(prefers-reduced-motion:no-preference){
+ .lost #cells i{animation:fire .5s var(--d) both cubic-bezier(.2,.9,.3,1)}
+ @keyframes fire{from{opacity:.25;scale:.55;box-shadow:0 0 0 0 currentColor;filter:grayscale(1)}45%{opacity:1;scale:1.5;box-shadow:0 0 16px 5px currentColor;filter:none}to{opacity:1;scale:1}}
+ .lost #fired{animation:lossText .7s .3s both ease}
+}
+@media(max-width:760px){#cells{gap:6px}#cells i{width:9px;height:9px}}
+@media(max-width:760px) and (min-height:561px){#world #outage #crash{top:41%}}
+@media(max-height:550px) and (orientation:landscape){#neurons{margin-top:6px}#cells{gap:5px;margin-bottom:4px;flex-wrap:nowrap}#cells i{width:8px;height:8px}#world #outage #fired{font-size:18px}}
+/* Signals can hang right behind the message. */
+#world #outage #crash:before{content:"";position:absolute;z-index:-1;inset:-14% -4% -22%;background:radial-gradient(ellipse 50% 50%,#fffdfaf0 30%,#fffdfac4 62%,#fffdfa00);pointer-events:none}
+/* The end of a glide is quiet. The message comes up slowly, and nothing jumps
+   when the page header returns. */
+@media(prefers-reduced-motion:no-preference){
+ .flight.lost.faded #world #outage{animation-duration:1.7s}
+ .lost.faded #crash strong,.lost.faded #returnPoint{animation-duration:1.5s}
+}
+@media(pointer:coarse) and (prefers-reduced-motion:no-preference){
+ body.flight.lost #world>:is(#story:not(.arrived),#zone,#chart,#tally,#streak){transition:translate .4s ease,opacity .4s ease}
+ body.flight #masthead{transition:opacity .35s ease}
+}
+#world #bay .craftTabs{gap:10px}#world #bay :is(button,#cancelFlight){min-height:44px}
+@media(max-width:430px){#world #bay .craftTabs{gap:6px}}
+#bay .craftTabs svg{width:26px;height:26px;margin:-8px 7px -8px -5px;vertical-align:middle}
+/* On a touch screen the last button keeps its hover state. No line stays under it. */
+@media(hover:none){button:hover,summary:hover,a:hover{text-decoration:none}}
+#world #bay .craftTabs button{border:1px solid transparent;text-decoration:none}
+#world #bay .craftTabs button[aria-pressed=true]{border-color:#518989;font-weight:600}
+#world #bay{background:radial-gradient(26% 4% at calc(50% + var(--slide,0px)) 73%,rgba(26,64,67,.18),transparent 95%)}
+#bay .deck{pointer-events:none}
+@media(max-width:920px){#world #bay .craftTabs button{flex:1 0 auto;width:50px;height:54px;padding:4px 0 5px;line-height:1.1;border-radius:14px}#bay .craftTabs svg{display:block;width:24px;height:24px;margin:0 auto 3px}}
+@media(max-width:380px){#world #bay .craftTabs button{width:46px}}
+@media(max-width:350px){#world #bay .craftTabs{gap:3px}#world #bay .craftTabs button{width:44px}}
+
+/* Model list. What a lab has not published is blacked out, in the grey of the
+   text around it. */
+@media(prefers-reduced-motion:no-preference){.flight .models{display:contents}}
+#menu #readGuide{height:44px;margin:calc(.625em - 22px) 0;padding:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:.22em;border-radius:3px;position:relative}
+
+#guide{margin:auto;padding:0 clamp(18px,4vw,40px) 18px;width:min(760px,94vw);max-height:88svh;overscroll-behavior:contain;box-sizing:border-box;border:none;border-radius:20px;color:var(--ink);background:var(--sheet)}
+#guide::backdrop{background:#173a4840}
+#guide header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:12px 0 8px;background:var(--sheet);z-index:1}
+#guide h2{margin:0;font:clamp(23px,4vw,32px)/1.1 FirstLight,Georgia,serif;letter-spacing:-.035em}
+#guide #closeGuide{width:44px;height:44px;flex:none;color:inherit;font-size:28px;border-radius:50%}
+#guide #notes{width:auto;margin:0;font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+#guide #notes summary{display:none}
+#guide #notes p:first-of-type{margin-top:0}
+#models{max-height:min(88svh,900px);overscroll-behavior:contain}
+#models #closeModels{width:44px;height:44px;margin:-6px -8px -6px 0;padding:0;border-radius:50%;line-height:1}
+#models #closeModels:focus-visible{outline:3px solid #d97c17;outline-offset:-2px}
+#models .choices{align-items:stretch;margin:18px 0;gap:10px;grid-template-columns:minmax(0,1fr)}
+#models .choices>a{padding:15px 16px;border-radius:16px;font-weight:600}
+#models .choices>a small{margin-top:5px;line-height:1.35;text-wrap:balance}
+#models .choices>a:focus-visible{outline:3px solid #d97c17;outline-offset:1px}
+#models .choices>a.flown b{color:var(--accent);font-weight:600}
+#models>a{display:inline-flex;align-items:center;min-height:44px}
+#models .choices .files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0;border-radius:0;font-size:inherit}
+.classified{padding:14px 15px 15px;border-radius:16px;background:#f1f2f2;color:#5b676c;line-height:1.3}
+.classified h3{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px 10px;margin:0 0 7px;font:600 15.5px/1.2 'Segoe UI',system-ui,sans-serif;letter-spacing:0}
+.classified h3 b{padding:3px 6px 2px;border:1.5px solid;border-radius:3px;font:700 11px/1.2 'Courier New',monospace;letter-spacing:.11em;text-transform:uppercase}
+.classified ul{list-style:none;margin:0;padding:0;font-size:15px}
+.classified li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0;white-space:nowrap}
+.classified span{display:inline-flex;align-items:center;gap:4px;flex:none}
+.classified span+span{flex:0 1 auto;min-width:0;justify-content:flex-end}
+.classified span+span .bar{flex:0 1 auto;min-width:0}
+.classified .bar{display:inline-block;flex:none;height:1.02em;background:currentColor;vertical-align:-.16em}
+#models .choices .classified small{display:block;margin-top:7px;font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden}
+@media(max-width:480px){#models{padding:20px 16px}#models h2{font-size:27px}.classified{padding:12px 11px 13px}.classified h3{font-size:14.5px}.classified ul{font-size:14px}.classified li{gap:6px}}
+@media(max-width:380px){.classified{padding-inline:8px}.classified h3{font-size:13.5px}.classified ul{font-size:13px}}
+@media(min-width:700px){#models{width:min(720px,94%)}#models .choices{grid-template-columns:1fr 1fr}#models .choices .files{grid-column:1/-1}}
+/* A crash is seen first. The message waits until the ship has come apart. */
+.paused #world #outage{visibility:hidden}
+.lost.fly #controls{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ .flight.lost:not(.faded) #world #outage{animation:lossFade .55s 1.15s ease both,lossHold 1.15s steps(1) both}
+ .lost:not(.faded) #broken path:not(.loss){animation-delay:1.2s}
+ .lost:not(.faded) :is(#crash strong,#returnPoint){animation-delay:1.2s}
+ .lost:not(.faded) #recovery{animation-delay:1.25s}
+  .lost:not(.faded) #fired{animation-delay:1.4s}
+ .lost:not(.faded) #cells i{animation-delay:calc(var(--d) + 1.05s)}
+ @keyframes lossHold{from{visibility:hidden}}
+}
+
+/* The end of a flight. One column in the middle: the sentence, the result, the
+   next larger model, and below it the same model again. --e is the unit. */
+.flight #world #story.arrived{--e:clamp(.72px,min(100vw/412,100svh/880),1.6px);padding:calc(18*var(--e)) 20px 84px;align-content:safe center;overflow:hidden auto}
+.flight #world #scoreline{margin-top:calc(20*var(--e));font-size:max(13px,15*var(--e));text-wrap:balance}
+/* Dawn over the stream in place of an empty page. */
+#world #story.arrived::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 85% 34% at 50% 104%,#ffd9a8 0,#ffe9ccb8 42%,#fff0 100%),linear-gradient(180deg,#fff 0,#fff 20%,#e6f1f3 62%,#cfe2e6 100%)}
+#wayBehind{display:grid;justify-items:center;gap:calc(14*var(--e));margin-top:calc(26*var(--e));font:500 max(13px,14*var(--e))/1.45 'Segoe UI',system-ui,sans-serif;color:var(--soft)}
+#wayBehind svg{width:min(78vw,calc(330*var(--e)));height:calc(74*var(--e));overflow:visible}
+#wayBehind path{fill:none;stroke-linecap:round;stroke-width:calc(5.4*var(--e));vector-effect:non-scaling-stroke}
+#wayBehind .plus{stroke:#e08a1e}#wayBehind .minus{stroke:#2a86bd}#wayBehind .base{stroke:var(--line);stroke-width:1}
+#wayBehind p{margin:0;max-width:40ch;text-wrap:balance}
+#steps{display:flex;align-items:flex-end;gap:calc(6*var(--e));height:calc(26*var(--e));margin-bottom:calc(14*var(--e))}
+#steps i{width:calc(11*var(--e));height:calc((9 + 17*var(--h))*var(--e));border-radius:calc(4*var(--e));background:var(--line)}
+#steps .had{background:var(--accent)}#steps .next{background:#e08a1e}
+#onward{display:grid;justify-items:center;margin-top:calc(34*var(--e));font:500 max(13px,14*var(--e))/1.35 'Segoe UI',system-ui,sans-serif;color:var(--soft)}
+#onward p{margin:0 0 calc(12*var(--e))}
+#onward small{margin-top:calc(12*var(--e));max-width:34ch;font-size:max(12px,13*var(--e));text-wrap:balance}
+#onward button{pointer-events:auto;font:inherit;min-height:44px;cursor:pointer}
+#onward #flyNext{min-height:max(50px,58*var(--e));padding:0 calc(34*var(--e));border-radius:calc(30*var(--e));background:linear-gradient(145deg,var(--deep),var(--accent));color:#fff;font-size:max(16px,19*var(--e));font-weight:650;box-shadow:0 calc(8*var(--e)) calc(28*var(--e)) var(--shade);transition:transform .2s}
+#onward #flyNext:hover{transform:translateY(-2px);text-decoration:none}
+#onward #allModels{margin-top:calc(8*var(--e));padding:0 16px;color:var(--accent);font-weight:600}
+#onward button:focus-visible{outline:3px solid #d97c17;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){#world #story.arrived::after{animation:lossFade 1.4s .3s both ease}#wayBehind{animation:collect .7s 2.2s both ease}#onward{animation:collect .7s 2.6s both ease}}
+#controls.finished :is(#auto,#tilt,#replay){display:none}
+body.flight #controls.finished{display:flex;justify-content:center;align-items:center}
+body.flight #controls.finished :is(#pilot,#where){display:none}
+body.flight #controls.finished #transport{justify-content:center;gap:14px}
+#controls.finished #mode{min-height:44px;font-size:15px}
+.flight #world #story.arrived #sentence.complete{font-size:min(6.1vw,3.4vh,52px)}.flight #world #story.arrived #ending{font-size:min(13vw,11vh,170px);margin-top:.08em}
+@media(pointer:coarse) and (min-height:551px){.flight #world #story.arrived{padding-top:112px}}
+@media(max-height:640px),(max-width:860px) and (max-height:740px){#wayBehind{display:none}}
+/* A wide window has room beside the sentence. The result stands left, the way on right. */
+@media(min-width:861px) and (orientation:landscape),(max-height:550px) and (orientation:landscape){
+ .flight #world #story.arrived{--e:clamp(.7px,min(100vw/1150,100svh/590),2.3px);grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;column-gap:4vw;padding:20px 5vw 90px}
+ .flight #world #story.arrived #sentence.complete{font-size:min(2.7vw,6vh)}.flight #world #story.arrived #ending{font-size:min(8.4vw,17vh)}
+ #scoreline,#wayBehind{grid-column:1}#onward{grid-column:2;grid-row:1/4;margin:0}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .flight #world #story.arrived{--e:clamp(.7px,min(100vw/844,100svh/390),1.35px);column-gap:24px;padding:62px 24px 60px}
+ #scoreline{margin-top:calc(12*var(--e))}#onward small,#steps{display:none}
+}
+
+/* Large monitors. The interface grows with the height, 1 at 900 px to 1.8 at
+   2160 px, and the scene always fills the window. */
+@media(pointer:fine) and (min-width:1600px) and (min-height:980px){
+ body.flight{--ui:1.05;--header:calc(82px*var(--ui));--pad:82px}
+ .flight #world{height:calc(100svh - 48px*var(--ui));margin-top:calc(-34px*var(--ui))}
+ .flight #masthead,.flight #world :is(#zone,#tally,#streak,#hint,#cellbar,#warning,#model,#openBay,#crash,#recovery,#bayHead,.deck,#spin,.transit,.enter),.flight #controls,.flight #guide>*,.flight #models>*{zoom:var(--ui)}
+ /* These are measured in page pixels by the map and the opening, so they grow without zoom. */
+ .flight #world :is(#chart,#story){--pad:calc(82px*var(--ui))}
+ .flight #world #story:not(.arrived){top:calc(73px*var(--ui))}
+ .flight #world #story:not(.arrived) #sentence{font-size:calc(28px*var(--ui))}
+ .flight #world #chart{top:calc(52px*var(--ui));width:calc(272px*var(--ui))}
+ .flight #world #chart.wide{width:calc(360px*var(--ui))}
+ .flight #chart .chartField{height:min(42vh,calc(390px*var(--ui)))}
+ .flight #chart.wide .chartField{height:min(64vh,calc(580px*var(--ui)))}
+ .flight .chartTop{zoom:var(--ui)}
+ .flight #models{width:calc(720px*var(--ui));padding:calc(26px*var(--ui))}
+ .flight #bay #spin{bottom:7%}
+}
+@media(pointer:fine) and (min-width:1600px) and (min-height:1060px){body.flight{--ui:1.1}}
+@media(pointer:fine) and (min-width:1600px) and (min-height:1180px){body.flight{--ui:1.18}}
+@media(pointer:fine) and (min-width:1600px) and (min-height:1300px){body.flight{--ui:1.25}}
+@media(pointer:fine) and (min-width:1600px) and (min-height:1420px){body.flight{--ui:1.34}}
+@media(pointer:fine) and (min-width:1600px) and (min-height:1580px){body.flight{--ui:1.44}}
+@media(pointer:fine) and (min-width:1600px) and (min-height:1740px){body.flight{--ui:1.54}}
+@media(pointer:fine) and (min-width:1600px) and (min-height:1900px){body.flight{--ui:1.64}}
+@media(pointer:fine) and (min-width:1600px) and (min-height:2020px){body.flight{--ui:1.72}}
+@media(pointer:fine) and (min-width:1600px) and (min-height:2140px){body.flight{--ui:1.8}}
+/* Beyond 21:9 the instruments stay near the middle, in an area of about 2.2:1. */
+@media(pointer:fine) and (min-width:1600px) and (min-aspect-ratio:26/10){body.flight,.flight #world :is(#chart,#story){--pad:8%}}
+@media(pointer:fine) and (min-width:1600px) and (min-aspect-ratio:29/10){body.flight,.flight #world :is(#chart,#story){--pad:12%}}
+@media(pointer:fine) and (min-width:1600px) and (min-aspect-ratio:32/10){body.flight,.flight #world :is(#chart,#story){--pad:16%}.flight #world #bay{padding-inline:var(--pad)}.flight #bay #spin{right:var(--pad)}}
+@media(pointer:fine) and (min-width:1600px) and (min-aspect-ratio:35/10){body.flight,.flight #world :is(#chart,#story){--pad:19%}}
+/* On a tall window the model map started above the scene and lost its Back button. */
+.flight #world #courseView{top:max(0px,calc(var(--header) + 4px - (100svh - 100%)))}
+/* The lowest tier (device.js). A filter on the canvas is a second full-screen pass. */
+body.flight.lite #world #view{filter:none;transition:none}
+/* The hue of the part you fly through. The title, and in the hills the name of
+   the block behind the ring, carry it. */
+#world #zone-layer{color:var(--part,#2b6b70);transition:color .5s}
+#world #zone-layer:is(:before,:after){background:linear-gradient(90deg,transparent,var(--part,var(--accent)))}
+.hills #world #zone-layer{color:var(--accent)}
+.hills #world #zone-layer:is(:before,:after){background:linear-gradient(90deg,transparent,var(--accent))}
+.hills #world #streak{color:var(--part);font-weight:600;text-shadow:0 0 3px #fff,0 0 10px #fff,0 0 18px #ffffffd0}
+.hills #world #zone :is(#widthInfo,#zone-name){text-shadow:0 0 3px #fff,0 0 9px #ffffffd9,0 0 16px #ffffffb0}
+@media(max-height:550px){#world #zone #widthInfo{font-size:12.5px}}
+/* The panel lies where the thumbs steer. Only its buttons take a touch. */
+@media(pointer:coarse){#controls #pick{pointer-events:none}#controls #pick button{pointer-events:auto}}
+#world #jet:not(:disabled):before{content:"\00bb\00a0"}
+/* In a window the sky of the hills fades out under the page links, like the course. */
+@media(pointer:fine){body.flight.hills:not(.fly):not(.docked) #world::before{display:block;background:linear-gradient(180deg,#fff,#ffffffc4 22px,#fff0 78px)}}
+/* Small words, large targets. */
+@media(pointer:coarse){#world #watchPath{min-height:44px}}
+/* Keep rotation clear of Fly when the ship tabs share its row. */
+@media(orientation:landscape) and (max-height:550px) and (max-width:735px){.flight #bay #spin{bottom:calc(4svh + 52px)}}
+@media(min-height:551px) and (min-width:761px) and (max-width:920px){.flight #bay #spin{bottom:calc(7svh + 52px)}}
+@media(orientation:portrait) and (max-height:550px) and (max-width:600px){.flight #bay #spin{bottom:70px}}
+/* Dark words over dark grass. */
+.hills :is(.energyName,#level,#auto,#tilt){text-shadow:0 0 2px #fff,0 0 4px #fff,0 0 8px #fff,0 0 14px #ffffffd0}
+
+/* ---- One look for the whole game page ----
+   ambient.js reads the sky of the scene and sets these names. Below are the
+   values of the first layer, for the moment before the scene is there. */
+:root{--ink:#143c49;--soft:#36555e;--off:#6f868d;--accent:#0f6a72;--deep:#0d4654;--line:#143c492b;--shade:#143c4924;--ring:#0f6a7273;
+ --plate:#f8fafabd;--plate-on:#fbfcfcf2;--sheet:#fdfdfc;--veil:#e3eef399;--pane-top:#d9e6edeb;--pane:#f7f1e8d1;--pane-end:#e0e8ebcc}
+/* The scene fills the window. The header lies on the sky, in the place that it
+   has on every other page of the site. */
+body.flight{--night:var(--ink);background:#fff}
+body.flight #masthead{position:absolute;top:0;left:0;right:0;z-index:5;margin:0 auto}
+body.flight #world{height:100svh;min-height:0;max-height:none;margin-top:0}
+@media(max-width:860px),(max-height:550px){
+ body.flight.aloft:not(.paused,.lost) #masthead{inset:var(--top) var(--right) auto var(--left);width:auto;height:auto;min-height:44px;padding:0}
+ body.flight.aloft:not(.paused,.lost) #masthead #menuOpen{order:4;margin:0 0 0 auto}
+}
+/* On a computer the header stays where every page has it. */
+@media(min-width:861px) and (min-height:551px){body.flight:has(#world){--margin:clamp(24px,4.1vw,60px);--bottom:calc(20px + env(safe-area-inset-bottom));--next:80px}}
+@media(pointer:fine) and (min-width:1600px) and (min-aspect-ratio:26/10){body.flight:has(#world){--margin:var(--pad)}}
+/* On its side the energy lies in the left corner, away from the ship and its
+   mirror image. A thumb that rests on it still steers, only Boost is a button. */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:550px){.fly #controls #pick{display:none}}
+body.flight.aloft #world #story:not(.arrived){left:var(--left);top:var(--next)}
+body.flight #world::before,body.flight.hills:not(.fly):not(.docked) #world::before{background:none}
+body.flight #controls{background:none}
+body #masthead .studio-name small{color:var(--soft)}
+body #masthead nav a[aria-current]{color:var(--accent)}
+@media(min-width:861px) and (min-height:551px){
+ body.flight #masthead{width:min(1200px,calc(100% - clamp(40px,11vw,164px)))}
+ #masthead #menuOpen{order:2;margin:0 clamp(18px,2.4vw,34px) 0 auto}
+ body.flight #masthead nav{order:3;margin-left:0}
+}
+/* Every control is the same piece of tinted glass. */
+#masthead #menuOpen,.fly #masthead #menuOpen{background:var(--plate);color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff73,0 2px 16px var(--shade)}
+#masthead #menuOpen:hover{background:var(--plate-on);color:var(--ink)}
+#menuOpen small,.fly #menuOpen small{color:var(--soft)}
+/* Energy is text on the view as well. The empty part of the bar stays light, so it can be read on any ground. */
+#world #cellbar{text-shadow:0 0 3px var(--plate-on),0 0 12px var(--plate-on)}
+#world #cellbar #fuel{background:var(--plate)}
+#world #cellbar #jet{text-shadow:none}
+#world #cellbar :is(#sound,#whole) svg{filter:drop-shadow(0 0 2px var(--plate-on))}
+/* Over dark water and grass it is light. */
+body.deep #world #cellbar .reserve,body.deep #world #cellbar :is(#sound,#whole){color:#fff!important}
+body.deep #world #cellbar :is(.energyName,#level,#sound,#whole){text-shadow:0 0 2px #0a1c2c,0 0 3px #0a1c2c,0 0 6px #0a1c2ccc,0 1px 12px #0a1c2ca6}
+body.deep #world #cellbar :is(#sound,#whole) svg{filter:drop-shadow(0 0 2px #0a1c2cd9)}
+body.deep #world #cellbar #fuel{background:#0a1c2c73}
+body.deep #world #cellbar .reserve{filter:drop-shadow(0 0 1.5px #0a1c2cb3)}
+body.deep #world #cellbar:not([data-state=low],[data-state=empty]) #fill{background:#fff}
+body.deep #world #cellbar #fuel::after{background:#0a1c2c}
+body.deep #world #cellbar:is([data-state=low],[data-state=empty]) .reserve{color:#ffc2aa!important}
+#cellbar #jet{background:linear-gradient(145deg,var(--deep),var(--accent))}
+#cellbar #jet:disabled{background:var(--line);color:var(--soft)}
+#cellbar #sound:hover{background:var(--plate-on)}
+body.flight #controls :is(#auto,#tilt,#run){min-height:var(--bar);padding:0 17px;border-radius:var(--radius);background:var(--plate);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px #ffffff73,0 2px 16px var(--shade)}
+body.flight #controls :is(#auto,#tilt,#run):hover{background:var(--plate-on);text-decoration:none}
+#controls :is(#auto,#tilt)::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;vertical-align:.08em;box-shadow:inset 0 0 0 1.5px var(--off)}
+#controls :is(#auto,#tilt)[aria-pressed=true]::before{background:#e08a1e;box-shadow:0 0 0 3px #e08a1e3d}
+.hills :is(.energyName,#level,#auto,#tilt){text-shadow:none}
+#cellbar:is([data-state=low],[data-state=empty]) .reserve{border-radius:0;background:none;box-shadow:none}
+#chart :is(#pass,#fullRoute),#world #zone #widthInfo{color:var(--ink)}
+#hint{background:var(--plate-on)}
+/* The menu is the same sky, out of focus. */
+#world #menu{background:linear-gradient(180deg,var(--pane-top),var(--pane) 46%,var(--pane-end));-webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25)}
+#menu #resume{box-shadow:0 calc(12*var(--m)) calc(34*var(--m)) var(--shade),0 0 0 calc(9*var(--m)) #ffffff80}
+#menu .tiles button>:first-child{background:var(--plate-on)}
+#menu #speeds button[aria-pressed=true],#menu #zen button[aria-pressed=true]{background:linear-gradient(145deg,var(--deep),var(--accent));color:#fff}
+#menu #zen button{background:var(--plate)}#menu #zen button:hover{background:var(--plate-on)}
+/* Panels and messages. */
+#world #bay #flyNow{background:linear-gradient(145deg,var(--deep),var(--accent));color:#fff}
+#world #outage #crash :is(em,i){color:var(--accent)}
+#models,#chart.wide .chartField{background:var(--sheet)}
+#models{color:var(--ink)}
+#models .choices>a{background:color-mix(in srgb,var(--accent) 8%,var(--sheet))}
+#world #zone{color:var(--ink);text-shadow:0 0 3px var(--plate-on),0 0 12px var(--plate-on)}
+#world #zone-name{text-shadow:0 0 3px var(--plate-on),0 0 12px var(--plate-on)}
+#world :is(#tally,#streak,#chart){text-shadow:0 0 3px var(--plate-on),0 0 12px var(--plate-on)}
+.flight #world #launch .enter{background:linear-gradient(145deg,var(--deep),var(--accent))}
+#world #outage #crash:before{background:radial-gradient(ellipse 50% 50%,color-mix(in srgb,var(--sheet) 94%,transparent) 30%,color-mix(in srgb,var(--sheet) 76%,transparent) 62%,transparent)}
+/* How to fly, played on the screen at the first start (coach.js). It never takes
+   a touch. The spots sit where the thumbs go, the words stand above the ship. */
+#coach{--x:39%;--y:67%;--t:max(28%,232px);--size:62px;position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .8s ease;color:var(--ink)}
+#coach.on{opacity:1}
+body.paused #coach{opacity:0;transition:opacity .15s}
+#world:has(#coach:not([hidden])) :is(#streak,#hint){visibility:hidden}
+:is(.lost,.docked,.tripOpen) #coach{display:none}
+@media(orientation:portrait) and (max-height:560px){body:has(#coach:not([hidden])) #controls #pick{visibility:hidden}}
+#world #streak{color:color-mix(in srgb,var(--ink),#b3380a calc(100%*var(--heat)))}
+/* One hint is gone before the next one comes, so two words never lie on each other. */
+#coach section{position:absolute;inset:0;opacity:0;transition:opacity .3s ease}
+#coach section.now{opacity:1;transition:opacity .5s ease .36s}
+#coach p{position:absolute;left:50%;top:var(--t);margin:0;width:max-content;max-width:calc(100% - 40px);display:grid;gap:5px;justify-items:center;text-align:center;transform:translate(-50%,10px);filter:blur(7px);transition:transform .3s ease-in,filter .3s ease}
+#coach .now p{transform:translate(-50%,0);filter:none;transition:transform .7s cubic-bezier(.2,.7,.2,1) .36s,filter .6s ease .36s}
+#coach p::before{content:'';position:absolute;inset:-34px -76px -44px;z-index:-1;background:radial-gradient(closest-side,#ffffffb8,#ffffff6b 46%,#fff0)}
+#coach strong{font:400 40px/1 FirstLight,Georgia,serif;letter-spacing:-.03em}
+#coach small{font:600 16px/1.3 'Segoe UI',system-ui,sans-serif}
+#coach ol{position:absolute;left:50%;top:calc(var(--t) + 84px);transform:translateX(-50%);display:flex;gap:7px;margin:0;padding:0;list-style:none}
+#coach li{width:8px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 24%,#0000);overflow:hidden;transition:width .5s cubic-bezier(.3,0,.2,1)}
+#coach li.now{width:34px}
+#coach li::before{content:'';display:block;height:100%;border-radius:2px;background:var(--ink);transform:scaleX(var(--p,0));transform-origin:left}
+#coach li.done::before{background:#0b7a55;transform:none}
+/* A spot is a ring of glass. The disc inside is the finger, the wave its touch. */
+#coach .spot{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);margin:calc(var(--size)/-2) 0 0 calc(var(--size)/-2);border-radius:50%;background:radial-gradient(circle,#ffffff2e 40%,#ffffff70);box-shadow:inset 0 0 0 1.5px #ffffffd9,0 4px 22px var(--shade)}
+#coach .spot.r{left:calc(100% - var(--x))}
+#coach .spot b{position:absolute;inset:21%;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 3px 12px var(--shade);font:650 20px/1 'Segoe UI',system-ui,sans-serif;animation:coachHold 2.4s ease-in-out infinite both}
+#coach .spot::before,#coach .spot::after{content:'';position:absolute;pointer-events:none}
+#coach .spot::before{inset:0;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 18px #ffffffb0;animation:coachWave 2.4s cubic-bezier(.2,.6,.3,1) infinite both}
+#coach [data-do=steer] .r :is(b),#coach [data-do=steer] .r::before,#coach [data-do=steer] .r::after{animation-delay:1.2s}
+/* Steer: three marks run outwards on the side that is held. */
+#coach [data-do=steer] .spot::after{top:50%;right:calc(100% + 5px);width:32px;height:14px;margin-top:-7px;background:currentColor;-webkit-mask:var(--marks);mask:var(--marks);--marks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 18' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M38 3l-6 6 6 6' opacity='.95'/%3E%3Cpath d='M24 3l-6 6 6 6' opacity='.6'/%3E%3Cpath d='M10 3L4 9l6 6' opacity='.3'/%3E%3C/svg%3E") center/contain no-repeat;animation:coachOut 2.4s ease-out infinite both}
+#coach [data-do=steer] .r::after{right:auto;left:calc(100% + 5px);scale:-1 1}
+/* Boost: light shoots up from both. */
+#coach [data-do=boost] .spot::after{left:50%;bottom:62%;width:5px;height:112px;margin-left:-2.5px;border-radius:3px;background:linear-gradient(#fff0,#fff 55%,#ffd2a8);transform-origin:bottom;animation:coachRush 1.2s ease-out infinite both}
+/* Jump: the finger flicks up and leaves a trail. */
+#coach [data-do=jump] .spot b{animation-name:coachFlick;animation-duration:1.8s}
+#coach [data-do=jump] .spot::before{animation-duration:1.8s}
+#coach [data-do=jump] .spot::after{left:50%;bottom:50%;width:22px;height:86px;margin-left:-11px;border-radius:11px;background:linear-gradient(#ffffffd9,#fff0);transform-origin:bottom;animation:coachTrail 1.8s ease-out infinite both}
+/* Used: the ring fills with light and lets one wide wave go. */
+#coach .done .spot{background:#c9f2dfd9;transition:background .25s}
+#coach .done .spot b{animation:none;transform:scale(1.1);background:#0b7a55;color:#fff;transition:transform .25s,background .25s}
+#coach .done .spot::after{animation:none!important;opacity:0}
+#coach .done .spot::before{animation:coachWide .85s ease-out 1 both;box-shadow:0 0 0 3px #7fe0b8}
+#coach .done strong{color:#0b6e4d;transition:color .25s}
+/* The end: the words thin out into light, the rings open and are gone. */
+#coach.gone{opacity:0;transition:opacity 2.2s cubic-bezier(.45,0,.6,1)}
+#coach.gone p{transform:translate(-50%,-26px) scale(1.06);filter:blur(12px);transition:transform 2.2s cubic-bezier(.2,.5,.3,1),filter 2.2s ease-in}
+#coach.gone .spot{transform:scale(1.9);opacity:0;transition:transform 2.1s cubic-bezier(.15,.6,.3,1),opacity 1.6s ease-out}
+#coach.gone ol{opacity:0;transition:opacity .7s}
+@keyframes coachHold{0%,62%,100%{transform:scale(1);opacity:.82}14%,42%{transform:scale(.8);opacity:1}}
+@keyframes coachWave{0%,12%{transform:scale(.75);opacity:0}16%{opacity:.95}52%,100%{transform:scale(1.85);opacity:0}}
+@keyframes coachWide{0%{transform:scale(.8);opacity:1}100%{transform:scale(2.7);opacity:0}}
+@keyframes coachOut{0%,8%{translate:12px 0;opacity:0}22%,38%{opacity:1}56%,100%{translate:-10px 0;opacity:0}}
+#coach [data-do=steer] .r::after{animation-name:coachOutR}
+@keyframes coachOutR{0%,8%{translate:-12px 0;opacity:0}22%,38%{opacity:1}56%,100%{translate:10px 0;opacity:0}}
+@keyframes coachRush{0%{transform:scaleY(0);opacity:0}25%{opacity:1}70%,100%{transform:translateY(-70px) scaleY(1);opacity:0}}
+@keyframes coachFlick{0%{transform:scale(1);opacity:0}14%,24%{transform:scale(.8);opacity:1}52%{transform:translateY(-92px) scale(.92);opacity:1}72%,100%{transform:translateY(-100px);opacity:0}}
+@keyframes coachTrail{0%,24%{transform:scaleY(0);opacity:0}30%{opacity:1}52%{transform:scaleY(1);opacity:.95}78%,100%{transform:scaleY(1);opacity:0}}
+#coach.keys .spot,#coach.keys .spot::before{border-radius:16px}#coach.keys .spot b{border-radius:10px}
+@media(max-width:760px),(max-height:550px){#coach strong{font-size:34px}#coach small{font-size:15px}#coach ol{top:calc(var(--t) + 74px)}}
+@media(max-height:550px){#coach{--t:86px;--x:20%;--y:77%}}
+@media(orientation:portrait) and (max-width:760px){#coach{--t:max(36%,var(--next) + 52px + var(--map-h));--x:21%;--y:61%;--size:clamp(54px,18vw,72px)}}
+/* Night on the second lake. Words on the sky turn light. Words on a plate, and the open menu, stay as they are. */
+body.night:not(.paused):not(.lost) :is(.studio-name,.studio-name small,#masthead nav a,#model,#openBay,#zone-name,#zone-layer,#widthInfo,#layerName,#pass,#fullRoute,#score,#passage strong,#passage span,#streak,#cellbar .reserve,#sound,#whole){color:#eef3fc!important;text-shadow:0 0 3px #0b1233e0,0 0 12px #0b1233b0!important}
+body.night:not(.paused):not(.lost) #masthead nav a[aria-current]{color:#9fd0ff!important}
+body.fade :is(.studio-name,.studio-name small,#masthead nav a,#model,#openBay,#zone-name,#zone-layer,#widthInfo,#layerName,#pass,#fullRoute,#score,#cellbar .reserve){transition:color .9s}
+body.night:not(.paused):not(.lost) #cellbar:is([data-state=low],[data-state=empty]) .reserve{color:#ffb79c!important}
+body.night:not(.paused):not(.lost) #world #cellbar :is(#sound,#whole) svg{filter:drop-shadow(0 0 2px #0b1233)}
+/* The ship page: one line on what the ship is, and no title of a place over it. */
+#bayAbout{max-width:34ch;margin:6px 0 0;font-size:14px;line-height:1.4}#bayAbout:empty{display:none}
+.docked #passage{visibility:hidden}
+/* The map: a tap or a drag on the stack chooses the layer to start from. */
+#world #circuitView{touch-action:none}
+#courseView :is(button,svg){-webkit-tap-highlight-color:transparent}
+#world #pass{white-space:nowrap}
+.stackHit{cursor:pointer;pointer-events:all}
+#world .tripFoot>.tripKeys{flex:none;display:flex;align-items:center;gap:8px}
+#world .tripKeys :is(#layerDown,#layerUp,#flightPick){border-radius:22px;background:#dcebea;color:#123b4a;font-weight:650}
+#world .tripKeys :is(#layerDown,#layerUp){width:44px;padding:0;font-size:22px;line-height:1}
+#flightPick{white-space:nowrap}
+#tapHint{color:#365461;font-size:13px;font-weight:500;line-height:1.3}
+@media(max-width:540px) and (orientation:portrait){
+ #world #courseView .transit{grid-template-rows:55px minmax(0,1fr) 150px}
+ #world .transit .tripFoot{flex-direction:column;align-items:stretch;justify-content:flex-end;gap:10px}
+ #world .tripKeys #watchPath{margin-left:auto}
+}
+
+/* One layout for every screen: Auto top left with the score under it, Menu top
+   right with the layer and the map under it, the title between them, energy and
+   Boost in the lower left corner. On a computer Auto, the name, the pages and Menu
+   are one row. Where the window is narrow the header makes room for both buttons.
+   The score looks like the layer. */
+:root{--ui:1}
+.flight #world #tally #score{font:650 12px/42px 'Segoe UI',system-ui,sans-serif;letter-spacing:.09em;font-variant-numeric:tabular-nums}
+body.flight #world #tally{top:var(--next);text-align:left;line-height:0}
+#world #zone #widthInfo{animation:readOnce 7s both ease}
+@keyframes readOnce{0%,100%{opacity:0}8%,86%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#world #zone #widthInfo{animation:none}}
+@media(min-width:861px) and (min-height:551px){
+ body.flight:has(#world){--page:calc(100vw/var(--ui));--margin:clamp(16px,(var(--page) - 1200px)/2 - 124px,60px);--row:15px;--top:86px;--next:calc(var(--row) + 44px + var(--hud-gap))}
+ body.flight #masthead{width:min(1200px,var(--page) - clamp(40px,11vw,164px),var(--page) - 2*(var(--margin) + 124px))}
+ body.flight #masthead nav{margin-left:auto}
+ body.flight #masthead #menuOpen{position:fixed;top:var(--row);right:var(--right);margin:0;min-width:104px;min-height:44px}
+ body.flight #controls:not(.finished) #transport{--bar:44px;position:absolute;left:var(--left);width:auto;bottom:calc(100svh/var(--ui) - var(--row) - 44px)}
+ body.flight #controls:not(.finished) #transport #auto{min-width:104px}
+ body.flight #controls #tilt,.flight #world #story :is(#model,#openBay){display:none}
+ body.flight #world #tally{left:var(--left)}
+ body.flight #world #zone{top:calc(var(--top) - 4px)}
+ .flight #world #chart{top:calc(var(--next)*var(--ui));right:calc(var(--right)*var(--ui))}
+ .flight #world .chartTop{justify-content:flex-end;gap:20px}
+}
+@media(orientation:portrait) and (max-width:860px),(max-width:860px) and (min-height:551px){
+ .fly #world #cellbar #sound{display:none}
+ body.flight #world #zone-layer{white-space:nowrap}
+ body.flight #world #zone-layer::before,body.flight #world #zone-layer::after{display:none}
+}
+@media(pointer:fine) and (min-width:1600px) and (min-aspect-ratio:26/10){body.flight:has(#world){--margin:var(--pad)}}
+@media(min-width:861px) and (max-width:1699px) and (min-height:551px){.newMenu #menuOpen[aria-expanded=false] small{display:none}}
+@media(max-width:860px),(max-height:550px){.flight #world #tally #score{font-size:11px;line-height:40px;letter-spacing:.02em}}
+/* On a computer the sign goes away in full screen too. Esc, F or the menu lead back. */
+:fullscreen body.flight:not(.paused) #world #cellbar #whole{display:none}
+/* Nearly empty over dark grass or water: still readable. */
+body.deep #world #cellbar #jet:disabled{background:#ffffffb8;color:var(--soft);opacity:1}
+body.deep:not(.paused) #world #cellbar:is([data-state=low],[data-state=empty]) #level{color:#ffc2aa!important}
+</style></head>
 <body class="flight prologue">
   <header class="studio-head" id="masthead"><h1><a href="index.html" class="studio-name"><span>Sabbir Ahmed<small>PhD student · UT Dallas</small></span></a></h1><nav aria-label="Main"><a href="index.html" aria-current="page">Home</a>
       <a href="profile.html">About</a>

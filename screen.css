@@ -161,7 +161,8 @@ summary {font-weight:650;min-height:44px}
 @media(max-height:520px){#power{bottom:5px;left:10px;transform-origin:left bottom;gap:6px}#power .reserve{min-width:87px}#jet{min-width:65px}}
 
 
-@font-face{font-family:FirstLight;src:url(newsreader.woff2) format("woff2");font-display:swap}
+/* Flight uses the regular weight only. Keep the optical size axis at every screen size. */
+@font-face{font-family:FirstLight;src:url(newsreader-400.woff2) format("woff2");font-display:swap}
 #world{background:#fff}
 #world::before{content:"";position:absolute;pointer-events:none;inset:0;z-index:0;background:linear-gradient(180deg,white,rgba(255,255,255,0) 17%,transparent 87%,#ffffffb0 98%,#fff)}
 #launch{position:absolute;inset:0;z-index:5;width:100%;height:100%;display:grid;place-items:center;align-content:center;gap:30px;background:#fff;cursor:pointer;text-decoration:none}
