@@ -7,32 +7,115 @@
   <link rel="canonical" href="https://sabbir.page/">
   <title>Sabbir Ahmed | Computer Science PhD Student, UT Dallas</title>
   <link rel="icon" href="data:,">
-  <script defer fetchpriority="high" src="main.js?v=02d778ef"></script><script>(function watch(){
- const first=document.currentScript.previousElementSibling,net=navigator.connection
- let timer,started=false
- function stop(){clearTimeout(timer);first.onerror=null}
+  <script defer fetchpriority="high" src="main.js?v=b8aa220f"></script><script>(function watch(){
+ const first=document.currentScript.previousElementSibling,net=navigator.connection,all=[first]
+ const way=performance.getEntriesByType?.('navigation')[0],saver=!!net?.saveData
+ let timer,ear=0,late,nap,other,started=false,gone=false,plain=0,fresh=0,asked=0,dropped=0,cut=0,patience=0
+ function stop(){clearTimeout(timer);clearTimeout(ear);clearTimeout(late);clearTimeout(nap)}
  first.claimFlight=function(){
    if(started)return false
    started=true
-   stop()
-   // swapModel reuses the first script URL. Keep the working URL first
-   // even if the original transfer is still stalled or returned an error.
-   if(this!==first)first.remove()
+   stop();other?.abort()
+   // swapModel reuses the first script on the page. Leave only the one that works.
+   for(const s of all)if(s!==this)s.remove()
    return true
  }
- function retry(){
-   stop()
-   if(started||location.protocol==='file:')return
-   if(document.readyState==='loading')return document.addEventListener('readystatechange',retry,{once:true})
-   const again=document.createElement('script')
-   again.claimFlight=first.claimFlight
-   again.src=first.src+(first.src.includes('?')?'&':'?')+'retry=1'
-   again.fetchPriority='high'
-   document.head.append(again)
+ function add(src,failed){
+   if(started)return
+   if(document.readyState==='loading')return document.addEventListener('readystatechange',()=>add(src,failed),{once:true})
+   const next=document.createElement('script')
+   all.push(next)
+   next.claimFlight=first.claimFlight
+   next.onerror=()=>{next.remove();if(!started)failed(true)}
+   // It came and does not run: cut short. After three of them it is the browser that
+   // cannot read the game. One that is still on its way may start it.
+   next.onload=()=>{if(!started){cut++;next.remove();failed()}}
+   next.src=src
+   next.fetchPriority='high'
+   document.head.append(next)
  }
- first.onload=stop
- first.onerror=retry
- if(!net?.saveData)timer=setTimeout(retry,Math.max(3800,800+4400/(net?.downlink||4)))
+ // A pause, twice as long each time, or until the network is back.
+ function rest(go,n){
+   if(navigator.onLine!==false)return setTimeout(go,1500*2**n)
+   addEventListener('online',go,{once:true})
+ }
+ // The first way: the same address again, once the script failed or is overdue.
+ // Nothing below may hold it back.
+ function again(){
+   // The first of these comes whatever the second way has brought.
+   if(started||cut>2&&plain||location.protocol==='file:')return
+   clearTimeout(timer)
+   plain++
+   add(first.src+(first.src.includes('?')?'&':'?')+'retry='+plain,()=>{if(plain<6)timer=rest(again,plain);need()})
+   asked=Math.min(asked,10);listen()
+   // It can stand still in a connection that answers.
+   if(plain<2)late=setTimeout(need,net?.downlink?Math.max(20000,9000/net.downlink):45000)
+ }
+ // The second way, beside the first: over a new connection, when this one is silent or
+ // the first way has failed twice.
+ function need(){gone=true;rescue()}
+ function rescue(){
+   if(started||other||cut>2||fresh>4)return
+   clearTimeout(nap);clearTimeout(ear);ear=0
+   fresh++
+   const mine=other=new AbortController()
+   let quiet
+   const end=refused=>{
+     clearTimeout(quiet)
+     if(started||mine!==other)return
+     mine.abort();other=null
+     // This page may not start a script that way. Then it is no use again.
+     if(refused===true)fresh=9
+     if(fresh<5)nap=rest(rescue,fresh)
+   }
+   // The limit counts silence and not time: a slow download that lives is left alone.
+   const alive=()=>{clearTimeout(quiet);if(mine===other&&!started)quiet=setTimeout(end,10000)}
+   mine.drop=()=>{clearTimeout(quiet);other=null;fresh--;mine.abort()}
+   alive()
+   fetch(first.src,{credentials:'omit',cache:'no-store',priority:'high',signal:mine.signal}).then(r=>{
+     if(!r.ok)throw r.status
+     const body=r.body?.getReader(),parts=[]
+     const part=({done,value})=>done?new Blob(parts,{type:'text/javascript'}):(parts.push(value),alive(),body.read().then(part))
+     return body?body.read().then(part):r.blob()
+   }).then(code=>{
+     clearTimeout(quiet)
+     if(started||mine!==other)return
+     // The painter and the music must not wait in the silent connection either.
+     globalThis[Symbol.for('flight.lane')]='omit'
+     mine.firm=true
+     add(URL.createObjectURL(code)+'#main.js',end)
+   }).catch(()=>end())
+ }
+ // Small questions tell if the connection lives. Over HTTP/1.1 a question has a
+ // connection of its own and proves nothing.
+ function listen(ms=800){if(!ear&&!other&&!/^http/.test(way?.nextHopProtocol))ear=setTimeout(ask,ms)}
+ function ask(){
+   ear=0
+   if(++asked>20)return
+   // Five times the way to the server. Not known if the page came from the cache.
+   // Chrome says 1.5 Mbps, give or take a tenth, as long as it does not know the link.
+   const far=way?.responseStart-way?.requestStart,since=performance.now()
+   const mine=ear=setTimeout(()=>{ear=0;rescue()},Math.max(patience,saver?5000:0,net?.downlink<1.3?Math.min(30000,5000/net.downlink):0,far>3?Math.min(2500,Math.max(net?.downlink?800:2500,5*far)):2500))
+   fetch(location.pathname,{method:'HEAD',cache:'no-store',priority:'high'}).then(()=>{
+     const took=performance.now()-since
+     if(started)return
+     patience=Math.min(8000,3*took)
+     // A late answer: the link is slow and not silent. Do not share it in two. A silent
+     // connection that wakes up takes 9 s or more: there the second download stays.
+     if(other){
+       if(gone||other.firm||took>6000||++dropped>2)return
+       other.drop()
+     }else if(ear===mine){clearTimeout(ear);ear=0}
+     listen(700)
+     // The question itself is refused: it proves nothing.
+   }).catch(()=>{if(ear===mine){clearTimeout(ear);ear=0}})
+ }
+ first.onerror=()=>{gone=true;if(!plain)again()}
+ // Loaded but not started: the file was cut short.
+ first.onload=()=>{if(!started){cut++;first.onerror()}}
+ if(location.protocol==='file:')return
+ listen()
+ if(!saver)timer=setTimeout(again,Math.max(3800,800+4400/(net?.downlink||4)))
 })()</script>
   <style>* {box-sizing:border-box}
 :root {
